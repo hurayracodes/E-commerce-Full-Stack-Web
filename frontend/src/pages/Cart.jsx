@@ -24,6 +24,7 @@ import {
   money,
   errMsg,
 } from "../utils/Helpers";
+import { getSalePrice, isOnSale } from "../utils/pricing";
 
 const LIME = "#C5F24E";
 const INK = "#10140a";
@@ -41,6 +42,16 @@ function Cart() {
   const [form, setForm] = useState({ fullName: "", phone: "", city: "", address: "", notes: "" });
   const [error, setError] = useState("");
   const [placing, setPlacing] = useState(false);
+  const [couponCode, setCouponCode] = useState("");
+  const [couponResult, setCouponResult] = useState(null);
+  const [couponBusy, setCouponBusy] = useState(false);
+  const cartSignature = cartItems
+    .map(({ key, qty, product }) => `${key}:${qty}:${getSalePrice(product)}`)
+    .join("|");
+  const appliedCoupon =
+    couponResult?.signature === cartSignature ? couponResult.coupon : null;
+  const couponMessage =
+    couponResult?.signature === cartSignature ? couponResult.message : "";
 
   // taza stock lene ke liye products dobara load
   useEffect(() => {
@@ -56,11 +67,42 @@ function Cart() {
   const onChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
   const shippingFee = cartSubtotal === 0 || cartSubtotal >= FREE_SHIPPING_OVER ? 0 : SHIPPING_FEE;
-  const total = cartSubtotal + shippingFee;
+  const couponDiscount =
+    appliedCoupon?.signature === cartSignature ? appliedCoupon.discount : 0;
+  const total = cartSubtotal - couponDiscount + shippingFee;
   const toFree = Math.max(0, FREE_SHIPPING_OVER - cartSubtotal);
 
   // koi item stock se zyada ya out of stock?
   const problems = cartItems.filter((i) => i.qty > (Number(i.product.stock) || 0));
+
+  const applyCoupon = async () => {
+    if (!user) {
+      setCouponResult({ signature: cartSignature, coupon: null, message: "Coupon lagane se pehle login karein." });
+      return;
+    }
+    if (!couponCode.trim()) {
+      setCouponResult({ signature: cartSignature, coupon: null, message: "Coupon code likhein." });
+      return;
+    }
+
+    try {
+      setCouponBusy(true);
+      const { data } = await axios.post(`${BASE_URL}/api/coupons/validate`, {
+        code: couponCode.trim(),
+        items: cartItems.map((item) => ({ productId: item.id, qty: item.qty })),
+      });
+      setCouponResult({ signature: cartSignature, coupon: data, message: "Coupon apply ho gaya." });
+      setCouponCode(data.code);
+    } catch (err) {
+      setCouponResult({
+        signature: cartSignature,
+        coupon: null,
+        message: errMsg(err, "Coupon check nahi ho saka."),
+      });
+    } finally {
+      setCouponBusy(false);
+    }
+  };
 
   const placeOrder = async (e) => {
     e.preventDefault();
@@ -82,6 +124,7 @@ function Cart() {
       const { data } = await axios.post(`${BASE_URL}/api/orders`, {
         items: cartItems.map((i) => ({ productId: i.id, size: i.size, qty: i.qty })),
         shipping: form,
+        couponCode: appliedCoupon?.signature === cartSignature ? appliedCoupon.code : "",
       });
       clearCart();
       refreshProducts();
@@ -215,7 +258,14 @@ function Cart() {
                             <Plus className="h-3.5 w-3.5" />
                           </button>
                         </div>
-                        <p className="text-lg font-black">{money(product.price * qty)}</p>
+                        <div className="text-right">
+                          <p className="text-lg font-black">{money(getSalePrice(product) * qty)}</p>
+                          {isOnSale(product) && (
+                            <p className="text-xs text-neutral-400 line-through">
+                              {money(product.price * qty)}
+                            </p>
+                          )}
+                        </div>
                       </div>
 
                       {over && (
@@ -263,11 +313,48 @@ function Cart() {
                   <dt className="text-neutral-600">Shipping</dt>
                   <dd className="font-bold">{shippingFee ? money(shippingFee) : "Free"}</dd>
                 </div>
+                {couponDiscount > 0 && (
+                  <div className="flex justify-between text-green-700">
+                    <dt>Coupon ({appliedCoupon.code})</dt>
+                    <dd className="font-bold">−{money(couponDiscount)}</dd>
+                  </div>
+                )}
                 <div className="flex justify-between border-t border-neutral-200 pt-3 text-base">
                   <dt className="font-extrabold">Total</dt>
                   <dd className="font-black">{money(total)}</dd>
                 </div>
               </dl>
+
+              <div className="mt-4 rounded-2xl bg-white p-3">
+                <label htmlFor="couponCode" className="text-xs font-bold text-neutral-600">
+                  Coupon code
+                </label>
+                <div className="mt-2 flex gap-2">
+                  <input
+                    id="couponCode"
+                    value={couponCode}
+                    onChange={(event) => {
+                      setCouponCode(event.target.value.toUpperCase());
+                      setCouponResult(null);
+                    }}
+                    placeholder="Enter code"
+                    className="min-w-0 flex-1 rounded-xl border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900"
+                  />
+                  <button
+                    type="button"
+                    onClick={applyCoupon}
+                    disabled={couponBusy}
+                    className="rounded-xl bg-neutral-900 px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+                  >
+                    {couponBusy ? "Checking…" : "Apply"}
+                  </button>
+                </div>
+                {couponMessage && (
+                  <p className={`mt-2 text-xs font-semibold ${appliedCoupon ? "text-green-700" : "text-red-600"}`}>
+                    {couponMessage}
+                  </p>
+                )}
+              </div>
 
               {/* login nahi hai */}
               {!user ? (

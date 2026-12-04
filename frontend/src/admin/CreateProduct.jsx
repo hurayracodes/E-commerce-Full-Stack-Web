@@ -22,6 +22,8 @@ const emptyForm = {
   condition: "New",
   price: "",
   stock: "",
+  discountPercentage: "",
+  saleEndsAt: "",
 };
 
 function CreateProduct() {
@@ -126,6 +128,8 @@ function CreateProduct() {
     data.append("condition", form.condition);
     data.append("price", form.price);
     data.append("stock", form.stock);
+    data.append("discountPercentage", form.discountPercentage || 0);
+    data.append("saleEndsAt", form.saleEndsAt || "");
     data.append("sizes", JSON.stringify(sizes));
     // pehli image = main image (backend images[0] ko img banata hai)
     images.forEach((i) => data.append("images", i.file));
@@ -282,6 +286,36 @@ function CreateProduct() {
                     <option value="Like New">Like New</option>
                     <option value="Used">Used</option>
                   </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label htmlFor="discountPercentage" className={labelClass}>
+                    Discount % <span className="font-normal opacity-70">(optional)</span>
+                  </label>
+                  <input
+                    id="discountPercentage"
+                    name="discountPercentage"
+                    type="number"
+                    min={0}
+                    max={90}
+                    value={form.discountPercentage}
+                    onChange={ChangeHadler}
+                    placeholder="e.g. 20"
+                    className={inputClass}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label htmlFor="saleEndsAt" className={labelClass}>Sale ends</label>
+                  <input
+                    id="saleEndsAt"
+                    name="saleEndsAt"
+                    type="date"
+                    value={form.saleEndsAt}
+                    onChange={ChangeHadler}
+                    className={inputClass}
+                  />
                 </div>
               </div>
 

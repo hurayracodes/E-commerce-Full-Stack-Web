@@ -2,6 +2,8 @@ import express from "express";
 import mongoose from "mongoose";
 import Order, { ORDER_STATUSES } from "../models/OrderModel.js";
 import Product from "../models/ProductModel.js";
+import Coupon from "../models/CouponModel.js";
+import { getEffectivePrice } from "../utils/pricing.js";
 import { protect, adminOnly } from "../Middleware/AuthMiddleware.js";
 
 const router = express.Router();
@@ -18,6 +20,39 @@ const firstImage = (p) => {
 };
 
 const clean = (v, max) => String(v ?? "").trim().slice(0, max);
+
+// Coupon ab "use" karo: ek hi atomic update mein sab limits dobara check hoti hain,
+// is liye do log aakhri use ek saath nahi le sakte. Null = redeem nahi ho saka.
+const redeemCoupon = (couponId, userId, subtotal) => {
+  const uid = new mongoose.Types.ObjectId(String(userId));
+  const now = new Date();
+  return Coupon.findOneAndUpdate(
+    {
+      _id: couponId,
+      active: true,
+      minOrder: { $lte: subtotal },
+      $and: [
+        { $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }] },
+        { $expr: { $or: [{ $eq: ["$maxUses", 0] }, { $lt: ["$usedCount", "$maxUses"] }] } },
+        {
+          $expr: {
+            $or: [
+              { $eq: ["$perUserLimit", 0] },
+              {
+                $lt: [
+                  { $size: { $filter: { input: "$usedBy", cond: { $eq: ["$$this", uid] } } } },
+                  "$perUserLimit",
+                ],
+              },
+            ],
+          },
+        },
+      ],
+    },
+    { $inc: { usedCount: 1 }, $push: { usedBy: uid } },
+    { new: true }
+  );
+};
 
 const restoreStock = (lines) =>
   Promise.all(
@@ -83,12 +118,28 @@ router.post("/", protect, async (req, res) => {
       items.push({
         product: p._id,
         title: p.title,
-        price: p.price, // DB wali price, client ki nahi
+        price: getEffectivePrice(p), // DB se: sale chal rahi ho to sale price, client ki nahi
+        originalPrice: p.price,
         img: firstImage(p), // images[] ya purana img (string/array)
         size: hasSizes ? l.size : "",
         qty: l.qty,
       });
       qtyByProduct.set(l.id, (qtyByProduct.get(l.id) || 0) + l.qty);
+    }
+
+    const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
+    const shippingFee = subtotal >= FREE_SHIPPING_OVER ? 0 : SHIPPING_FEE;
+
+    // Coupon (optional): pehle sirf check, "use" order ban jane ke baad hota hai
+    let coupon = null;
+    let couponDiscount = 0;
+    const couponCode = String(req.body.couponCode ?? "").trim().toUpperCase();
+    if (couponCode) {
+      coupon = await Coupon.findOne({ code: couponCode });
+      if (!coupon) return res.status(400).json({ error: "Ye coupon code sahi nahi hai" });
+      const problem = coupon.validateFor(req.user._id, subtotal);
+      if (problem) return res.status(400).json({ error: problem });
+      couponDiscount = coupon.getDiscount(subtotal);
     }
 
     // Stock ghatao: filter mein stock >= qty hai, is liye do log ek saath
@@ -105,23 +156,38 @@ router.post("/", protect, async (req, res) => {
       done.push({ id, qty });
     }
 
-    const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
-    const shippingFee = subtotal >= FREE_SHIPPING_OVER ? 0 : SHIPPING_FEE;
-
+    let order;
     try {
-      const order = await Order.create({
+      order = await Order.create({
         user: req.user._id,
         items,
         shipping,
         subtotal,
         shippingFee,
-        total: subtotal + shippingFee,
+        couponCode: coupon ? coupon.code : "",
+        couponDiscount,
+        total: subtotal - couponDiscount + shippingFee,
       });
-      res.status(201).json(order);
     } catch (err) {
       await restoreStock(done); // order save nahi hua to stock wapas
       throw err;
     }
+
+    if (coupon) {
+      let redeemed = null;
+      try {
+        redeemed = await redeemCoupon(coupon._id, req.user._id, subtotal);
+      } catch (err) {
+        console.error("Coupon redeem error", err);
+      }
+      if (!redeemed) {
+        // is beech coupon khatam/expire ho gaya: order wapas, stock wapas
+        await Order.deleteOne({ _id: order._id });
+        await restoreStock(done);
+        return res.status(409).json({ error: "Coupon ab use nahi ho sakta, dobara try karein" });
+      }
+    }
+    res.status(201).json(order);
   } catch (error) {
     console.error("Create order error", error);
     res.status(500).json({ error: "Order place nahi ho saka" });

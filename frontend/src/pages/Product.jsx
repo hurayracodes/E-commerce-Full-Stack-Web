@@ -16,6 +16,9 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { ShopContext } from "../context/ShopContext";
+import PriceTag from "../components/HomeUi/PriceTag";
+import useCountdown from "../hooks/useCountdown";
+import { discountLabel, isOnSale } from "../utils/pricing";
 
 const LIME = "#C5F24E";
 const INK = "#10140a";
@@ -95,6 +98,7 @@ function Product({ onAddToCart }) {
   }, [productId]);
 
   const product = useMemo(() => all.find((p) => sameId(p, productId)), [all, productId]);
+  const sale = useCountdown(product && isOnSale(product) ? product.saleEndsAt : null);
 
   const related = useMemo(() => {
     if (!product) return [];
@@ -273,7 +277,21 @@ function Product({ onAddToCart }) {
               </span>
             </div>
 
-            <p className="mt-5 text-4xl font-black">Rs. {product.price}</p>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <PriceTag product={product} className="text-4xl font-black" oldClassName="text-xl" />
+              {isOnSale(product) && (
+                <span className="rounded-full bg-red-600 px-3 py-1 text-xs font-extrabold text-white">
+                  {discountLabel(product)}
+                </span>
+              )}
+            </div>
+            {sale && !sale.done && isOnSale(product) && (
+              <p className="mt-2 text-sm font-bold text-red-600">
+                Sale ends in: {sale.days > 0 && `${sale.days}d `}
+                {String(sale.hours).padStart(2, "0")}:{String(sale.minutes).padStart(2, "0")}:
+                {String(sale.seconds).padStart(2, "0")}
+              </p>
+            )}
 
             {/* stock status */}
             {hasStock && (
@@ -448,7 +466,7 @@ function Product({ onAddToCart }) {
                   </div>
                   <div className="p-3">
                     <p className="line-clamp-1 text-sm font-bold">{p.title}</p>
-                    <p className="text-sm font-black">Rs. {p.price}</p>
+                    <PriceTag product={p} className="text-sm font-black" oldClassName="text-xs" />
                   </div>
                 </Link>
               ))}

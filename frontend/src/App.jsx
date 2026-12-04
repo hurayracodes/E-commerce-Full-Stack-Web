@@ -17,6 +17,7 @@ import Register from "./pages/Register";
 import { AuthProvider } from "./context/AuthContext";
 import ShopProvider from "./context/ShopContext";
 import ProtectedRoute from "./components/ProtectedRoute";
+import Coupons from "./admin/Coupons";
 
 function App() {
   return (
@@ -52,6 +53,14 @@ function App() {
               element={
                 <ProtectedRoute adminOnly>
                   <AdminDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/coupons"
+              element={
+                <ProtectedRoute adminOnly>
+                  <Coupons />
                 </ProtectedRoute>
               }
             />

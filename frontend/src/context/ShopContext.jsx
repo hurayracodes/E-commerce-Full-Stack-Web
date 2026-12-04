@@ -1,5 +1,6 @@
 import { createContext, useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
+import { getSalePrice } from "../utils/pricing";
 
 const API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:3000"}/api/products`;
 const CART_KEY = "msee_cart";
@@ -95,7 +96,7 @@ export function ShopProvider({ children }) {
   );
 
   const cartSubtotal = useMemo(
-    () => cartItems.reduce((sum, i) => sum + i.product.price * i.qty, 0),
+    () => cartItems.reduce((sum, i) => sum + getSalePrice(i.product) * i.qty, 0),
     [cartItems]
   );
 

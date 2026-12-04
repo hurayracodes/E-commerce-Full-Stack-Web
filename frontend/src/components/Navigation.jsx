@@ -9,6 +9,7 @@ import {
   ChevronDown,
   PlusCircle,
   ClipboardList,
+  TicketPercent,
   Settings,
   LifeBuoy,
   LogOut,
@@ -37,6 +38,7 @@ const LINKS = [
 const MENU_ITEMS = [
   { label: "Create Product", to: "/create-product", icon: PlusCircle },
   { label: "Admin Dashboard", to: "/admin/orders", icon: ClipboardList },
+  { label: "Coupons", to: "/admin/coupons", icon: TicketPercent },
   { label: "Account settings", to: "#", icon: Settings },
   { label: "Support", to: "#", icon: LifeBuoy },
   { label: "Sign out", to: "#", icon: LogOut },
@@ -75,9 +77,9 @@ function Navigation() {
   // Options menu: admin ko Create Product, logged-in ko Sign out, guest ko Login/Register
   const menuItems = user
     ? [
-        ...(user.role === "admin" ? [MENU_ITEMS[0], MENU_ITEMS[1]] : []),
-        MENU_ITEMS[2],
+        ...(user.role === "admin" ? [MENU_ITEMS[0], MENU_ITEMS[1], MENU_ITEMS[2]] : []),
         MENU_ITEMS[3],
+        MENU_ITEMS[4],
         { label: "Sign out", to: "/", icon: LogOut, action: "logout" },
       ]
     : [

@@ -2,6 +2,8 @@ import { useContext, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import axios from "axios";
 import { ShopContext } from "../../context/ShopContext";
+import PriceTag from "./PriceTag";
+import { discountLabel, isOnSale } from "../../utils/pricing";
 import { motion, AnimatePresence } from "motion/react";
 import {
   ShoppingBag,
@@ -109,6 +111,11 @@ function ProductCard({ product }) {
         >
           {product.condition || product.Condition || "New"}
         </span>
+        {isOnSale(product) && (
+          <span className="absolute bottom-3 right-3 rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-extrabold text-white">
+            {discountLabel(product)}
+          </span>
+        )}
         {outOfStock && (
           <span className="absolute inset-0 grid place-items-center bg-white/70 text-sm font-black text-red-600">
             Out of stock
@@ -123,7 +130,7 @@ function ProductCard({ product }) {
         <p className="line-clamp-2 min-h-[2.5rem] text-sm text-neutral-500">{product.desc}</p>
 
         <div className="mt-auto flex items-center justify-between pt-2">
-          <span className="text-lg font-black">Rs. {product.price}</span>
+          <PriceTag product={product} className="text-lg font-black" oldClassName="text-xs" />
           <motion.button
             whileTap={{ scale: 0.92 }}
             onClick={handleAdd}

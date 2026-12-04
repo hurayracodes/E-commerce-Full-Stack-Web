@@ -35,6 +35,14 @@ const filePaths = (files = []) => files.map((file) => file.path);
 // Cloudinary se purani images delete (purani local "/uploads/..." paths ko chhor deta hai)
 const removeFiles = (urls = []) => removeCloud(urls);
 
+const parseSaleEnd = (value) => {
+  if (!value) return null;
+  const raw = String(value);
+  return /^\d{4}-\d{2}-\d{2}$/.test(raw)
+    ? new Date(`${raw}T23:59:59.999+05:00`)
+    : new Date(raw);
+};
+
 // CREATE PRODUCT (Admin only)
 router.post(
   "/",
@@ -51,6 +59,8 @@ router.post(
         condition,
         stock,
         sizes,
+        discountPercentage,
+        saleEndsAt,
       } = req.body;
 
       const images = filePaths(req.files);
@@ -63,6 +73,8 @@ router.post(
         condition,
         stock,
         sizes: parseSizes(sizes),
+        discountPercentage: discountPercentage === "" ? 0 : discountPercentage,
+        saleEndsAt: parseSaleEnd(saleEndsAt),
         images,
         img: images[0] || "",
       });
@@ -128,6 +140,8 @@ router.put(
         condition,
         stock,
         sizes,
+        discountPercentage,
+        saleEndsAt,
       } = req.body;
 
       const update = {
@@ -141,6 +155,12 @@ router.put(
 
       if (sizes !== undefined) {
         update.sizes = parseSizes(sizes);
+      }
+      if (discountPercentage !== undefined) {
+        update.discountPercentage = discountPercentage === "" ? 0 : discountPercentage;
+      }
+      if (saleEndsAt !== undefined) {
+        update.saleEndsAt = parseSaleEnd(saleEndsAt);
       }
 
       const old = await Product.findById(req.params.id);
