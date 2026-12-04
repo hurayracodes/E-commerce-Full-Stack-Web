@@ -5,6 +5,7 @@ import database from "./config/dbConnection.js"
 import productRoute from "./routes/ProductRoute.js"
 import authRoute from "./routes/AuthRoutes.js"
 import orderRoute from "./routes/OrderRoutes.js"
+import couponRoutes from "./routes/CouponRoutes.js";
 import cors from 'cors'
 import path from "path";
 
@@ -19,6 +20,7 @@ database()
 app.use("/api/auth", authRoute)
 app.use("/api/products", productRoute);
 app.use("/api/orders", orderRoute);
+app.use("/api/coupons", couponRoutes);
 app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
 const PORT = process.env.PORT || 5000
