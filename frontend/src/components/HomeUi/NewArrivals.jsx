@@ -14,6 +14,7 @@ import { ChevronLeft, ChevronRight, ArrowUpRight, Package } from "lucide-react";
 import { ShopContext } from "../../context/ShopContext";
 import { imgSrc, getProductImages } from "../../utils/Helpers";
 import { isOnSale, discountLabel } from "../../utils/pricing";
+import { PRODUCT_CATEGORIES } from "../../utils/categories";
 import PriceTag from "./PriceTag";
 
 const LIME = "#C5F24E";
@@ -78,7 +79,11 @@ function Card({ product, index, total, progress, config }) {
         className="absolute right-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-widest sm:right-5 sm:top-5 sm:text-xs"
         style={isOnSale(product) ? { background: "#dc2626", color: "#fff" } : { background: "rgba(255,255,255,.95)", color: "#000" }}
       >
-        {isOnSale(product) ? discountLabel(product) : product.category || "New"}
+        {isOnSale(product)
+          ? discountLabel(product)
+          : PRODUCT_CATEGORIES.includes(product.category)
+          ? product.category
+          : "New"}
       </span>
 
       <motion.div

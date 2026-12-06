@@ -19,6 +19,7 @@ import { ShopContext } from "../context/ShopContext";
 import PriceTag from "../components/HomeUi/PriceTag";
 import useCountdown from "../hooks/useCountdown";
 import { discountLabel, isOnSale } from "../utils/pricing";
+import { PRODUCT_CATEGORIES } from "../utils/categories";
 
 const LIME = "#C5F24E";
 const INK = "#10140a";
@@ -101,7 +102,7 @@ function Product({ onAddToCart }) {
   const sale = useCountdown(product && isOnSale(product) ? product.saleEndsAt : null);
 
   const related = useMemo(() => {
-    if (!product) return [];
+    if (!product || !PRODUCT_CATEGORIES.includes(product.category)) return [];
     return all
       .filter(
         (p) =>
@@ -172,13 +173,17 @@ function Product({ onAddToCart }) {
           <Link to="/" className="hover:text-neutral-900">Home</Link>
           <ChevronRight className="h-4 w-4" />
           <Link to="/collection" className="hover:text-neutral-900">Collection</Link>
-          <ChevronRight className="h-4 w-4" />
-          <Link
-            to={`/collection?category=${encodeURIComponent(product.category || "Others")}`}
-            className="hover:text-neutral-900"
-          >
-            {product.category || "Others"}
-          </Link>
+          {PRODUCT_CATEGORIES.includes(product.category) && (
+            <>
+              <ChevronRight className="h-4 w-4" />
+              <Link
+                to={`/collection?category=${encodeURIComponent(product.category)}`}
+                className="hover:text-neutral-900"
+              >
+                {product.category}
+              </Link>
+            </>
+          )}
           <ChevronRight className="h-4 w-4" />
           <span className="line-clamp-1 font-semibold text-neutral-900">{product.title}</span>
         </nav>
@@ -233,12 +238,14 @@ function Product({ onAddToCart }) {
                   <Package className="h-20 w-20" />
                 </div>
               )}
-              <span
-                className="absolute left-4 top-4 rounded-full px-4 py-1.5 text-xs font-extrabold"
-                style={{ background: LIME, color: INK }}
-              >
-                {product.category || "Others"}
-              </span>
+              {PRODUCT_CATEGORIES.includes(product.category) && (
+                <span
+                  className="absolute left-4 top-4 rounded-full px-4 py-1.5 text-xs font-extrabold"
+                  style={{ background: LIME, color: INK }}
+                >
+                  {product.category}
+                </span>
+              )}
               {outOfStock && (
                 <span className="absolute right-4 top-4 rounded-full bg-red-600 px-4 py-1.5 text-xs font-extrabold text-white">
                   Out of stock
@@ -327,7 +334,9 @@ function Product({ onAddToCart }) {
             <dl className="mt-6 grid grid-cols-2 gap-3 text-sm">
               <div className="rounded-2xl bg-neutral-100 p-3">
                 <dt className="text-neutral-500">Category</dt>
-                <dd className="font-bold">{product.category || "Others"}</dd>
+                <dd className="font-bold">
+                  {PRODUCT_CATEGORIES.includes(product.category) ? product.category : "-"}
+                </dd>
               </div>
               <div className="rounded-2xl bg-neutral-100 p-3">
                 <dt className="text-neutral-500">Condition</dt>

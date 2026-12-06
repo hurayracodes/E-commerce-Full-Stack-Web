@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { PRODUCT_CATEGORIES } from "../utils/categories.js";
 const { Schema } = mongoose;
 
 const productSchema = new Schema({
@@ -21,7 +22,7 @@ const productSchema = new Schema({
   },
   category:{
     type:String,
-    enum: ["Clothes", "Tech", "Shoes", "Watches", "Others"],
+    enum: PRODUCT_CATEGORIES,
     required:[true, "Category tu hona chahiya bhi"]
   },
     discountPercentage:{

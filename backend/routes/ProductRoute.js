@@ -4,8 +4,10 @@ import Order from "../models/OrderModel.js";
 import upload from "../Middleware/upload.js";
 import { removeCloud } from "../Middleware/cloudinaryDelete.js";
 import { protect, adminOnly } from "../Middleware/AuthMiddleware.js";
+import { PRODUCT_CATEGORIES } from "../utils/categories.js";
 
 const router = express.Router();
+const categoryError = `Category must be one of: ${PRODUCT_CATEGORIES.join(", ")}`;
 
 // Parse sizes from FormData
 // Discount % : khali = 0, warna 0-90 ke beech poora number
@@ -75,6 +77,11 @@ router.post(
         saleName,
       } = req.body;
 
+      if (!PRODUCT_CATEGORIES.includes(category)) {
+        removeFiles(filePaths(req.files));
+        return res.status(400).json({ error: categoryError });
+      }
+
       const images = filePaths(req.files);
 
       const product = new Product({
@@ -106,6 +113,10 @@ router.post(
 // GET ALL PRODUCTS (Public)
 router.get("/", async (req, res) => {
   try {
+    if (req.query.category && !PRODUCT_CATEGORIES.includes(req.query.category)) {
+      return res.status(400).json({ error: categoryError });
+    }
+
     const filter = req.query.category
       ? { category: req.query.category }
       : {};
@@ -184,6 +195,11 @@ router.put(
         saleEndsAt,
         saleName,
       } = req.body;
+
+      if (category !== undefined && !PRODUCT_CATEGORIES.includes(category)) {
+        removeFiles(filePaths(req.files));
+        return res.status(400).json({ error: categoryError });
+      }
 
       const update = {
         title,

@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { AuthContext } from "../context/AuthContext";
 import { ShopContext } from "../context/ShopContext";
+import { PRODUCT_CATEGORIES } from "../utils/categories";
 
 /* ------------------------------------------------------------------ */
 /*  Colors: LIME (#C5F24E) = background + text on dark surfaces        */
@@ -76,9 +77,11 @@ function ProductSearchResults({ query, products, onSelect, onViewAll, className 
             className="block w-full rounded-xl px-3 py-2 text-left transition-colors hover:bg-neutral-100"
           >
             <span className="block truncate text-sm font-bold">{product.title}</span>
-            <span className="block truncate text-xs text-neutral-500">
-              {product.category || "Others"}
-            </span>
+            {PRODUCT_CATEGORIES.includes(product.category) && (
+              <span className="block truncate text-xs text-neutral-500">
+                {product.category}
+              </span>
+            )}
           </button>
         ))
       ) : (

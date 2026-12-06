@@ -4,10 +4,10 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, Package } from "lucide-react";
 import { ShopContext } from "../../context/ShopContext";
 import { imgSrc, getProductImages } from "../../utils/Helpers";
+import { PRODUCT_CATEGORIES } from "../../utils/categories";
 
 const LIME = "#C5F24E";
 const INK = "#10140a";
-const ORDER = ["Clothes", "Tech", "Shoes", "Watches", "Others"];
 const norm = (s) => String(s ?? "").trim().toLowerCase();
 
 // photo na khule (file gum/ghalat link) to agli photo, aur sab fail hon to icon
@@ -36,7 +36,7 @@ export default function CategoryTiles() {
 
   const tiles = useMemo(() => {
     const list = Array.isArray(products) ? products : [];
-    return ORDER.map((name) => {
+    return PRODUCT_CATEGORIES.map((name) => {
       const items = list.filter((p) => norm(p.category) === norm(name));
       // is category ke saare products ki photos (jo khul na sake unhe chhod kar agli try hoti hai)
       const covers = items.map((p) => getProductImages(p)[0]).filter(Boolean);

@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Search, LayoutGrid, Package } from "lucide-react";
 import { ShopContext } from "../../context/ShopContext";
 import { imgSrc, getProductImages } from "../../utils/Helpers";
+import { PRODUCT_CATEGORIES } from "../../utils/categories";
 
 const LIME = "#C5F24E";
 const INK = "#10140a";
@@ -34,7 +35,7 @@ export default function HeroTop() {
     const grouped = new Map();
     list.forEach((product) => {
       const name = String(product.category ?? "").trim();
-      if (!name) return;
+      if (!PRODUCT_CATEGORIES.includes(name)) return;
       const key = norm(name);
       const category = grouped.get(key) || { name, count: 0, covers: [] };
       category.count += 1;
@@ -112,9 +113,11 @@ export default function HeroTop() {
                   className="block w-full rounded-xl px-3 py-2 text-left transition-colors hover:bg-neutral-100"
                 >
                   <span className="block truncate text-sm font-bold">{product.title}</span>
-                  <span className="block truncate text-xs text-neutral-500">
-                    {product.category || "Others"}
-                  </span>
+                  {PRODUCT_CATEGORIES.includes(product.category) && (
+                    <span className="block truncate text-xs text-neutral-500">
+                      {product.category}
+                    </span>
+                  )}
                 </button>
               ))
             ) : (

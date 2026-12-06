@@ -4,6 +4,7 @@ import axios from "axios";
 import { ShopContext } from "../../context/ShopContext";
 import PriceTag from "./PriceTag";
 import { discountLabel, isOnSale } from "../../utils/pricing";
+import { PRODUCT_CATEGORIES } from "../../utils/categories";
 import { motion, AnimatePresence } from "motion/react";
 import {
   ShoppingBag,
@@ -12,7 +13,6 @@ import {
   Search,
   LayoutGrid,
   Shirt,
-  Laptop,
   Footprints,
   Watch,
   Package,
@@ -24,13 +24,10 @@ const INK = "#10140a";
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 const API_URL = `${BASE_URL}/api/products`;
 
+const CATEGORY_ICONS = { Watches: Watch, Clothes: Shirt, Shoes: Footprints };
 const CATEGORIES = [
   { name: "All", icon: LayoutGrid },
-  { name: "Clothes", icon: Shirt },
-  { name: "Tech", icon: Laptop },
-  { name: "Shoes", icon: Footprints },
-  { name: "Watches", icon: Watch },
-  { name: "Others", icon: Package },
+  ...PRODUCT_CATEGORIES.map((name) => ({ name, icon: CATEGORY_ICONS[name] })),
 ];
 
 // Image: full URL ho to waisi hi, warna backend ke /uploads se
@@ -92,12 +89,14 @@ function ProductCard({ product }) {
             <Package className="h-10 w-10" />
           </div>
         )}
-        <span
-          className="absolute left-3 top-3 rounded-full px-3 py-1 text-[11px] font-bold"
-          style={{ background: LIME, color: INK }}
-        >
-          {product.category || "Others"}
-        </span>
+        {PRODUCT_CATEGORIES.includes(product.category) && (
+          <span
+            className="absolute left-3 top-3 rounded-full px-3 py-1 text-[11px] font-bold"
+            style={{ background: LIME, color: INK }}
+          >
+            {product.category}
+          </span>
+        )}
         <span
           className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold shadow-sm backdrop-blur"
           style={{ color: INK }}
@@ -192,8 +191,10 @@ function ProductList() {
     const base = products.filter((p) => !q || norm(p.title).includes(q));
     const c = { All: base.length };
     base.forEach((p) => {
-      const k = CATEGORIES.find((x) => norm(x.name) === norm(p.category))?.name || "Others";
-      c[k] = (c[k] || 0) + 1;
+      const category = CATEGORIES.find(
+        (item) => item.name !== "All" && norm(item.name) === norm(p.category),
+      );
+      if (category) c[category.name] = (c[category.name] || 0) + 1;
     });
     return c;
   }, [products, search]);

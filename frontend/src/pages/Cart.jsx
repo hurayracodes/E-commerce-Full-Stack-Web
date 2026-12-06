@@ -25,6 +25,7 @@ import {
   errMsg,
 } from "../utils/Helpers";
 import { getSalePrice, isOnSale } from "../utils/pricing";
+import { PRODUCT_CATEGORIES } from "../utils/categories";
 
 const LIME = "#C5F24E";
 const INK = "#10140a";
@@ -218,7 +219,7 @@ function Cart() {
                             {product.title}
                           </Link>
                           <p className="mt-0.5 text-xs text-neutral-500">
-                            {product.category}
+                            {PRODUCT_CATEGORIES.includes(product.category) && product.category}
                             {size && (
                               <span
                                 className="ml-2 rounded-md px-1.5 py-0.5 font-bold"

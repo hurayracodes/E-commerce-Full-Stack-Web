@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { Star, ImagePlus, X, Plus } from "lucide-react";
+import { PRODUCT_CATEGORIES } from "../utils/categories";
 
 const API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:3000"}/api/products`;
 const MAX_IMAGES = 6;
@@ -264,11 +265,11 @@ function CreateProduct() {
                     <option value="" disabled>
                       Select Category
                     </option>
-                    <option value="Clothes">Clothes</option>
-                    <option value="Tech">Tech</option>
-                    <option value="Shoes">Shoes</option>
-                    <option value="Watches">Watches</option>
-                    <option value="Others">Others</option>
+                    {PRODUCT_CATEGORIES.map((category) => (
+                      <option key={category} value={category}>
+                        {category}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 <div className="space-y-1.5">
