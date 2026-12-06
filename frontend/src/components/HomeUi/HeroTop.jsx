@@ -76,7 +76,7 @@ export default function HeroTop() {
           aria-label="Search products"
           aria-expanded={Boolean(q.trim())}
           aria-controls="hero-search-results"
-          className="w-full rounded-full py-3.5 pl-12 pr-28 text-sm font-medium text-white outline-none backdrop-blur-md placeholder:text-white/60"
+          className="w-full rounded-none py-3.5 pl-12 pr-28 text-sm font-medium text-white outline-none backdrop-blur-md placeholder:text-white/60"
           style={{
             background: "rgba(255,255,255,0.10)",
             border: "1px solid rgba(255,255,255,0.30)",
@@ -87,7 +87,7 @@ export default function HeroTop() {
         />
         <button
           type="submit"
-          className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full px-5 py-2.5 text-sm font-extrabold"
+          className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-none px-5 py-2.5 text-sm font-extrabold"
           style={{ background: INK, color: LIME }}
         >
           Search

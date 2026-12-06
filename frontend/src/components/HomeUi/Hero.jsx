@@ -100,9 +100,9 @@ function Hero() {
   const maxPct = sale.reduce((m, p) => Math.max(m, Math.round(Number(p.discountPercentage) || 0)), 0);
 
   return (
-    <section className="bg-white pb-3">
+    <section className="bg-white">
       <div
-        className="relative flex min-h-[620px] w-full flex-col justify-between overflow-hidden rounded-[36px] text-white lg:min-h-[640px]"
+        className="relative flex min-h-[620px] w-full flex-col justify-between overflow-hidden rounded-none text-white lg:min-h-[640px]"
         style={{
           background: HERO_IMAGE
             ? `url(${HERO_IMAGE}) center/cover`

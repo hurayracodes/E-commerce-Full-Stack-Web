@@ -259,7 +259,7 @@ function Navigation() {
           paddingBottom: scrolled ? 8 : 14,
         }}
         transition={{ duration: 0.25 }}
-        className="relative rounded-b-[28px] px-4 sm:px-6 lg:px-10"
+        className="relative rounded-none px-4 sm:px-6 lg:px-10"
         style={{
           background: LIME,
           color: INK,
