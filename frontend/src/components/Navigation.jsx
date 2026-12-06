@@ -51,6 +51,50 @@ const TICKER = [
   "Msee — shop smart",
 ];
 
+function ProductSearchResults({ query, products, onSelect, onViewAll, className = "" }) {
+  const normalizedQuery = query.trim().toLowerCase();
+  if (!normalizedQuery) return null;
+
+  const results = (Array.isArray(products) ? products : [])
+    .filter((product) => String(product.title || "").toLowerCase().includes(normalizedQuery))
+    .slice(0, 5);
+
+  return (
+    <div
+      className={`rounded-2xl border border-neutral-200 bg-white p-2 text-neutral-900 shadow-xl ${className}`}
+      role="listbox"
+      aria-label="Product search results"
+    >
+      {results.length ? (
+        results.map((product) => (
+          <button
+            key={product._id || product.id || product.title}
+            type="button"
+            role="option"
+            aria-selected="false"
+            onClick={() => onSelect(product)}
+            className="block w-full rounded-xl px-3 py-2 text-left transition-colors hover:bg-neutral-100"
+          >
+            <span className="block truncate text-sm font-bold">{product.title}</span>
+            <span className="block truncate text-xs text-neutral-500">
+              {product.category || "Others"}
+            </span>
+          </button>
+        ))
+      ) : (
+        <p className="px-3 py-2 text-sm text-neutral-500">No matching products yet.</p>
+      )}
+      <button
+        type="button"
+        onClick={onViewAll}
+        className="mt-1 w-full rounded-xl border-t border-neutral-100 px-3 py-2 text-left text-sm font-bold text-neutral-900 hover:bg-neutral-50"
+      >
+        View all results
+      </button>
+    </div>
+  );
+}
+
 /* Text that "rolls" up on hover */
 function RollText({ children }) {
   return (
@@ -72,7 +116,7 @@ function Navigation() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useContext(AuthContext);
-  const { cartCount, clearCart } = useContext(ShopContext);
+  const { cartCount, clearCart, products } = useContext(ShopContext);
 
   // Options menu: admin ko Create Product, logged-in ko Sign out, guest ko Login/Register
   const menuItems = user
@@ -145,12 +189,25 @@ function Navigation() {
     if (searchOpen) searchRef.current?.focus();
   }, [searchOpen]);
 
-  const submitSearch = (e) => {
-    e.preventDefault();
+  const showAllSearchResults = () => {
     const q = query.trim();
     if (!q) return;
     navigate(`/collection?search=${encodeURIComponent(q)}`);
     setMobileOpen(false);
+    setSearchOpen(false);
+  };
+
+  const submitSearch = (e) => {
+    e.preventDefault();
+    showAllSearchResults();
+  };
+
+  const selectSearchResult = (product) => {
+    const id = product._id || product.id;
+    if (!id) return;
+    navigate(`/product/${id}`);
+    setMobileOpen(false);
+    setSearchOpen(false);
   };
 
   // Type karte hi live filter: Collection page par URL ?search= update hota rehta hai
@@ -253,7 +310,7 @@ function Navigation() {
           {/* Right actions */}
           <div className="flex items-center gap-2">
             {/* Search */}
-            <form onSubmit={submitSearch} className="hidden items-center md:flex">
+            <form onSubmit={submitSearch} className="relative hidden items-center md:flex">
               <motion.div
                 animate={{ width: searchOpen ? 220 : 42 }}
                 transition={{ type: "spring", stiffness: 260, damping: 26 }}
@@ -280,6 +337,15 @@ function Navigation() {
                   className="w-full bg-transparent pr-3 text-sm font-medium outline-none placeholder:text-[#C5F24E]/50"
                 />
               </motion.div>
+              {searchOpen && (
+                <ProductSearchResults
+                  query={query}
+                  products={products}
+                  onSelect={selectSearchResult}
+                  onViewAll={showAllSearchResults}
+                  className="absolute left-0 top-full z-[60] mt-2 w-72"
+                />
+              )}
             </form>
 
             {/* Options dropdown */}
@@ -386,19 +452,28 @@ function Navigation() {
             className="fixed inset-0 top-0 z-[-1] flex flex-col px-6 pb-8 pt-28 md:hidden"
             style={{ background: INK, color: LIME }}
           >
-            <form
-              onSubmit={submitSearch}
-              className="mb-8 flex items-center gap-3 rounded-full border px-4 py-3"
-              style={{ borderColor: "rgba(197,242,78,.35)" }}
-            >
-              <Search className="h-5 w-5" />
-              <input
-                value={query}
-                onChange={(e) => handleQueryChange(e.target.value)}
-                placeholder="Search products…"
-                className="w-full bg-transparent text-base font-medium outline-none placeholder:text-[#C5F24E]/50"
+            <div className="relative mb-8">
+              <form
+                onSubmit={submitSearch}
+                className="flex items-center gap-3 rounded-full border px-4 py-3"
+                style={{ borderColor: "rgba(197,242,78,.35)" }}
+              >
+                <Search className="h-5 w-5" />
+                <input
+                  value={query}
+                  onChange={(e) => handleQueryChange(e.target.value)}
+                  placeholder="Search products…"
+                  className="w-full bg-transparent text-base font-medium outline-none placeholder:text-[#C5F24E]/50"
+                />
+              </form>
+              <ProductSearchResults
+                query={query}
+                products={products}
+                onSelect={selectSearchResult}
+                onViewAll={showAllSearchResults}
+                className="mt-2"
               />
-            </form>
+            </div>
 
             <ul className="flex flex-1 flex-col gap-1">
               {LINKS.map((l, i) => (
