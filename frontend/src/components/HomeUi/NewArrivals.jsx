@@ -1,63 +1,207 @@
-// components/HomeUi/NewArrivals.jsx (NAYI file) — sab se naye 8 products.
-import { useContext, useMemo } from "react";
-import { Link } from "react-router-dom";
-import { Package } from "lucide-react";
+// components/HomeUi/NewArrivals.jsx — "stacked fan" carousel: beech mein bara card, dono taraf ghoomte hue.
+// Drag karein ya neeche ke < > buttons se agla product. Beech wale card par click = product page.
+// (21st.dev carousel-07 ka JS/Tailwind version; shadcn/TypeScript ki zarurat nahi)
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  motion,
+  useMotionValue,
+  useMotionValueEvent,
+  useTransform,
+  animate,
+} from "motion/react";
+import { ChevronLeft, ChevronRight, ArrowUpRight, Package } from "lucide-react";
 import { ShopContext } from "../../context/ShopContext";
 import { imgSrc, getProductImages } from "../../utils/Helpers";
 import { isOnSale, discountLabel } from "../../utils/pricing";
 import PriceTag from "./PriceTag";
 
-export default function NewArrivals({ limit = 8 }) {
-  const { products } = useContext(ShopContext);
+const LIME = "#C5F24E";
+const INK = "#10140a";
+const MAX = 7;
 
-  // API pehle se naye-pehle sort karti hai; phir bhi createdAt se pakka karte hain
+const getConfig = (w) =>
+  w < 640
+    ? { distanceDivisor: 120, velocityDivisor: 500, sensitivity: 180, x: 90, y: 20, rot: 8, scale: 0.06 }
+    : w < 1024
+    ? { distanceDivisor: 160, velocityDivisor: 650, sensitivity: 220, x: 130, y: 30, rot: 10, scale: 0.09 }
+    : { distanceDivisor: 200, velocityDivisor: 800, sensitivity: 250, x: 170, y: 40, rot: 12, scale: 0.12 };
+
+const mod = (n, m) => ((n % m) + m) % m;
+
+function Card({ product, index, total, progress, config }) {
+  const offset = useTransform(progress, (p) => {
+    let diff = (index - p) % total;
+    if (diff > total / 2) diff -= total;
+    if (diff < -total / 2) diff += total;
+    return diff;
+  });
+  const x = useTransform(offset, (o) => o * config.x);
+  const rotate = useTransform(offset, (o) => (Math.abs(o) < 0.05 ? 0 : o * config.rot));
+  const y = useTransform(offset, (o) => (Math.abs(o) < 0.05 ? 0 : Math.abs(o) * config.y));
+  const scale = useTransform(offset, (o) => 1 - Math.abs(o) * config.scale);
+  const opacity = useTransform(offset, (o) => {
+    const edge = total / 2;
+    const a = Math.abs(o);
+    return a <= edge - 0.5 ? 1 : Math.max(0, (edge - a) / 0.5);
+  });
+  const zIndex = useTransform(offset, (o) => Math.round(100 - Math.abs(o) * 10));
+  const shade = useTransform(offset, [-2, -0.5, 0, 0.5, 2], [0.5, 0.2, 0, 0.2, 0.5]);
+  const textOpacity = useTransform(offset, [-0.5, 0, 0.5], [0, 1, 0]);
+
+  const img = getProductImages(product)[0];
+
+  return (
+    <motion.div
+      style={{ x, rotate, y, scale, opacity, zIndex }}
+      className="group pointer-events-none absolute h-56 w-44 overflow-hidden rounded-2xl bg-neutral-800 sm:h-80 sm:w-56 lg:h-96 lg:w-64"
+    >
+      {img ? (
+        <img
+          src={imgSrc(img)}
+          alt={product.title}
+          draggable={false}
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+        />
+      ) : (
+        <span className="absolute inset-0 grid place-items-center text-neutral-500">
+          <Package className="h-12 w-12" />
+        </span>
+      )}
+
+      <motion.div style={{ opacity: shade }} className="pointer-events-none absolute inset-0 bg-black" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+
+      <span
+        className="absolute right-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-widest sm:right-5 sm:top-5 sm:text-xs"
+        style={isOnSale(product) ? { background: "#dc2626", color: "#fff" } : { background: "rgba(255,255,255,.95)", color: "#000" }}
+      >
+        {isOnSale(product) ? discountLabel(product) : product.category || "New"}
+      </span>
+
+      <motion.div
+        style={{ opacity: textOpacity }}
+        className="absolute inset-x-3 bottom-5 text-center text-white sm:inset-x-5 sm:bottom-8 sm:text-left"
+      >
+        <p className="line-clamp-2 text-sm font-bold leading-tight drop-shadow-md sm:text-lg lg:text-xl">
+          {product.title}
+        </p>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+export default function NewArrivals({ limit = MAX }) {
+  const { products } = useContext(ShopContext);
+  const navigate = useNavigate();
+
+  // sab se naye products (jin ki photo ho)
   const items = useMemo(() => {
     const list = Array.isArray(products) ? [...products] : [];
     list.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-    return list.slice(0, limit);
+    return list.filter((p) => getProductImages(p)[0]).slice(0, limit);
   }, [products, limit]);
+  const total = items.length;
 
-  if (!items.length) return null;
+  const progress = useMotionValue(0);
+  const startProgress = useRef(0);
+  const [width, setWidth] = useState(typeof window === "undefined" ? 1200 : window.innerWidth);
+  const [current, setCurrent] = useState(0);
+
+  useEffect(() => {
+    const onResize = () => setWidth(window.innerWidth);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const config = useMemo(() => getConfig(width), [width]);
+
+  useMotionValueEvent(progress, "change", (p) => {
+    if (total) setCurrent(mod(Math.round(p), total));
+  });
+
+  if (!total) return null;
+  const product = items[Math.min(current, total - 1)];
+
+  const goTo = (target) =>
+    animate(progress, target, { type: "spring", stiffness: 200, damping: 30, mass: 1 });
+  const step = (dir) => goTo(Math.round(progress.get()) + dir);
+
+  const onDragEnd = (_, info) => {
+    const shift = -info.offset.x / config.distanceDivisor + -info.velocity.x / config.velocityDivisor;
+    const t = Math.max(-3, Math.min(3, Math.round(shift)));
+    goTo(Math.round(startProgress.current) + t);
+  };
 
   return (
-    <section className="bg-white px-4 py-12 text-neutral-900 sm:px-6 lg:px-10">
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-6 flex items-end justify-between">
-          <h2 className="text-3xl font-black tracking-tight">New arrivals</h2>
-          <Link to="/collection" className="text-sm font-bold underline underline-offset-4">
+    <section className="bg-white px-3 py-8 sm:px-6 lg:px-10">
+      <div className="mx-auto max-w-7xl overflow-hidden rounded-[36px] px-4 py-10 text-white sm:px-8" style={{ background: INK }}>
+        <div className="flex items-end justify-between gap-4">
+          <h2 className="text-3xl font-black tracking-tight sm:text-4xl">
+            New <span style={{ color: LIME }}>arrivals</span>
+          </h2>
+          <Link to="/collection" className="text-sm font-bold text-white/70 underline underline-offset-4 hover:text-white">
             View all
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {items.map((p) => {
-            const img = getProductImages(p)[0];
-            const out = p.stock !== undefined && p.stock !== null && Number(p.stock) <= 0;
-            return (
-              <Link key={p._id} to={`/product/${p._id}`} className="group">
-                <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-neutral-100">
-                  {img ? (
-                    <img src={imgSrc(img)} alt={p.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                  ) : (
-                    <span className="grid h-full w-full place-items-center text-neutral-300"><Package className="h-10 w-10" /></span>
-                  )}
-                  {isOnSale(p) && (
-                    <span className="absolute left-3 top-3 rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-extrabold text-white">
-                      {discountLabel(p)}
-                    </span>
-                  )}
-                  {out && (
-                    <span className="absolute inset-0 grid place-items-center bg-white/70 text-sm font-black text-red-600">
-                      Out of stock
-                    </span>
-                  )}
-                </div>
-                <p className="mt-3 line-clamp-1 text-sm font-extrabold">{p.title}</p>
-                <p className="text-xs text-neutral-500">{p.category}</p>
-                <PriceTag product={p} className="text-sm font-black" oldClassName="text-xs" />
-              </Link>
-            );
-          })}
+        {/* cards */}
+        <div className="relative mx-auto mt-6 flex h-[22rem] w-full select-none items-center justify-center overflow-hidden sm:h-[28rem] lg:h-[32rem]">
+          <motion.div
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0}
+            onDragStart={() => (startProgress.current = progress.get())}
+            onDrag={(_, info) => progress.set(progress.get() - info.delta.x / config.sensitivity)}
+            onDragEnd={onDragEnd}
+            onTap={() => navigate(`/product/${product._id}`)}
+            className="absolute inset-0 z-50 cursor-grab active:cursor-grabbing"
+            aria-label={`Open ${product.title}`}
+          />
+          {items.map((p, i) => (
+            <Card key={p._id} product={p} index={i} total={total} progress={progress} config={config} />
+          ))}
+        </div>
+
+        {/* buttons + current product */}
+        <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => step(-1)}
+              disabled={total < 2}
+              aria-label="Previous product"
+              className="grid h-12 w-12 place-items-center rounded-full border border-white/25 transition-colors hover:bg-white/10 disabled:opacity-30"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <button
+              onClick={() => step(1)}
+              disabled={total < 2}
+              aria-label="Next product"
+              className="grid h-12 w-12 place-items-center rounded-full transition-transform hover:scale-105 disabled:opacity-30"
+              style={{ background: LIME, color: INK }}
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+            <span className="ml-2 text-sm font-semibold tabular-nums text-white/60">
+              {Math.min(current, total - 1) + 1} / {total}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <div className="text-center sm:text-right">
+              <p className="line-clamp-1 max-w-[16rem] text-base font-extrabold">{product.title}</p>
+              <div className="flex justify-center sm:justify-end">
+                <PriceTag product={product} className="text-base font-black" oldClassName="text-xs !text-white/50" />
+              </div>
+            </div>
+            <Link
+              to={`/product/${product._id}`}
+              className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-extrabold text-neutral-900"
+            >
+              View <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </div>
     </section>
