@@ -14,3 +14,14 @@ export const getSalePrice = (product, now = Date.now()) => {
 };
 
 export const discountLabel = (product) => `${Number(product?.discountPercentage) || 0}% OFF`;
+
+export const activeSaleName = (products = [], now = Date.now()) => {
+  const counts = new Map();
+  for (const product of products) {
+    if (!isOnSale(product, now)) continue;
+    const name = String(product?.saleName || "").trim();
+    if (name) counts.set(name, (counts.get(name) || 0) + 1);
+  }
+
+  return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+};

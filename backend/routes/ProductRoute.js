@@ -1,5 +1,6 @@
 import express from "express";
 import Product from "../models/ProductModel.js";
+import Order from "../models/OrderModel.js";
 import upload from "../Middleware/upload.js";
 import { removeCloud } from "../Middleware/cloudinaryDelete.js";
 import { protect, adminOnly } from "../Middleware/AuthMiddleware.js";
@@ -7,6 +8,24 @@ import { protect, adminOnly } from "../Middleware/AuthMiddleware.js";
 const router = express.Router();
 
 // Parse sizes from FormData
+// Discount % : khali = 0, warna 0-90 ke beech poora number
+const parseDiscount = (v) => {
+  const n = Math.round(Number(v));
+  if (!Number.isFinite(n) || n < 0) return 0;
+  return Math.min(n, 90);
+};
+
+// Sale ki akhri tareekh: khali = koi akhri tareekh nahi. "2026-12-31" ho to us din ke aakhir tak (Pakistan time)
+const parseSaleEnd = (v) => {
+  if (v === undefined || v === null || v === "" || v === "null") return null;
+  const raw = String(v);
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? new Date(`${raw}T23:59:59.999+05:00`) : new Date(raw);
+  return Number.isNaN(d.getTime()) ? null : d;
+};
+
+// Sale ka naam (jaise "Eid Sale"): max 40 harf
+const parseSaleName = (v) => String(v ?? "").trim().slice(0, 40);
+
 const parseSizes = (value) => {
   if (!value) return [];
 
@@ -35,14 +54,6 @@ const filePaths = (files = []) => files.map((file) => file.path);
 // Cloudinary se purani images delete (purani local "/uploads/..." paths ko chhor deta hai)
 const removeFiles = (urls = []) => removeCloud(urls);
 
-const parseSaleEnd = (value) => {
-  if (!value) return null;
-  const raw = String(value);
-  return /^\d{4}-\d{2}-\d{2}$/.test(raw)
-    ? new Date(`${raw}T23:59:59.999+05:00`)
-    : new Date(raw);
-};
-
 // CREATE PRODUCT (Admin only)
 router.post(
   "/",
@@ -61,6 +72,7 @@ router.post(
         sizes,
         discountPercentage,
         saleEndsAt,
+        saleName,
       } = req.body;
 
       const images = filePaths(req.files);
@@ -73,10 +85,11 @@ router.post(
         condition,
         stock,
         sizes: parseSizes(sizes),
-        discountPercentage: discountPercentage === "" ? 0 : discountPercentage,
+        discountPercentage: parseDiscount(discountPercentage),
         saleEndsAt: parseSaleEnd(saleEndsAt),
+        saleName: parseSaleName(saleName),
         images,
-        img: images[0] || "",
+        img: images.slice(0, 1), // model mein img [String] hai
       });
 
       await product.save();
@@ -102,6 +115,33 @@ router.get("/", async (req, res) => {
     });
 
     res.json(products);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// BEST SELLERS (Public): jin products ke sab se zyada piece bike (cancelled orders nahi gine jate)
+// /:id se PEHLE hona zaroori hai, warna "best-sellers" ko id samjha jata hai.
+router.get("/best-sellers", async (req, res) => {
+  try {
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 8, 1), 20);
+
+    const top = await Order.aggregate([
+      { $match: { status: { $ne: "cancelled" } } },
+      { $unwind: "$items" },
+      { $group: { _id: "$items.product", sold: { $sum: "$items.qty" } } },
+      { $sort: { sold: -1 } },
+      { $limit: limit * 2 }, // kuch products delete ho chuke ho sakte hain
+    ]);
+
+    const found = await Product.find({ _id: { $in: top.map((t) => t._id) } });
+    const byId = new Map(found.map((p) => [String(p._id), p]));
+    const out = top
+      .filter((t) => byId.has(String(t._id)))
+      .slice(0, limit)
+      .map((t) => ({ ...byId.get(String(t._id)).toObject(), sold: t.sold }));
+
+    res.json(out);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -142,6 +182,7 @@ router.put(
         sizes,
         discountPercentage,
         saleEndsAt,
+        saleName,
       } = req.body;
 
       const update = {
@@ -157,7 +198,10 @@ router.put(
         update.sizes = parseSizes(sizes);
       }
       if (discountPercentage !== undefined) {
-        update.discountPercentage = discountPercentage === "" ? 0 : discountPercentage;
+        update.discountPercentage = parseDiscount(discountPercentage);
+      }
+      if (saleName !== undefined) {
+        update.saleName = parseSaleName(saleName);
       }
       if (saleEndsAt !== undefined) {
         update.saleEndsAt = parseSaleEnd(saleEndsAt);
@@ -176,7 +220,7 @@ router.put(
       // Replace old images if new images are uploaded
       if (req.files?.length) {
         update.images = filePaths(req.files);
-        update.img = update.images[0] || "";
+        update.img = update.images.slice(0, 1);
 
         removeFiles(
           old.images?.length
