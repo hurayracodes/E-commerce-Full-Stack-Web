@@ -101,9 +101,9 @@ function Hero() {
   const categories = new Set(list.map((p) => p.category).filter(Boolean)).size;
 
   return (
-    <section className="bg-white px-3 py-3 sm:px-6 lg:px-10">
+    <section className="w-full">
       <div
-        className="relative mx-auto flex min-h-[620px] max-w-7xl flex-col justify-between overflow-hidden rounded-[36px] text-white lg:min-h-[640px]"
+        className="relative flex min-h-[620px] w-full flex-col justify-between overflow-hidden text-white lg:min-h-[640px]"
         style={{
           background: HERO_IMAGE
             ? `url(${HERO_IMAGE}) center/cover`
