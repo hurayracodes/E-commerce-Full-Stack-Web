@@ -67,8 +67,7 @@ function Cart() {
   const onChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
   const shippingFee = cartSubtotal === 0 || cartSubtotal >= FREE_SHIPPING_OVER ? 0 : SHIPPING_FEE;
-  const couponDiscount =
-    appliedCoupon?.signature === cartSignature ? appliedCoupon.discount : 0;
+  const couponDiscount = appliedCoupon?.discount || 0;
   const total = cartSubtotal - couponDiscount + shippingFee;
   const toFree = Math.max(0, FREE_SHIPPING_OVER - cartSubtotal);
 
@@ -124,7 +123,7 @@ function Cart() {
       const { data } = await axios.post(`${BASE_URL}/api/orders`, {
         items: cartItems.map((i) => ({ productId: i.id, size: i.size, qty: i.qty })),
         shipping: form,
-        couponCode: appliedCoupon?.signature === cartSignature ? appliedCoupon.code : "",
+        couponCode: appliedCoupon?.code || "",
       });
       clearCart();
       refreshProducts();
