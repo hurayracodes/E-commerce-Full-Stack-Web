@@ -9,6 +9,7 @@ import { imgSrc, getProductImages, FREE_SHIPPING_OVER } from "../../utils/Helper
 import { isOnSale, discountLabel, activeSaleName } from "../../utils/pricing";
 import useBestSellers from "../../hooks/useBestSellers";
 import PriceTag from "./PriceTag";
+import HeroTop from "./HeroTop";
 
 const LIME = "#C5F24E";
 const INK = "#10140a";
@@ -101,9 +102,10 @@ function Hero() {
   const categories = new Set(list.map((p) => p.category).filter(Boolean)).size;
 
   return (
-    <section className="w-full">
+    <section className="bg-white px-3 py-3 sm:px-6 lg:px-10">
+      <HeroTop />
       <div
-        className="relative flex min-h-[620px] w-full flex-col justify-between overflow-hidden text-white lg:min-h-[640px]"
+        className="relative mx-auto flex min-h-[620px] max-w-7xl flex-col justify-between overflow-hidden rounded-[36px] text-white lg:min-h-[640px]"
         style={{
           background: HERO_IMAGE
             ? `url(${HERO_IMAGE}) center/cover`
