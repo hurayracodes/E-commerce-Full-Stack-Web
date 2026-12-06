@@ -1,17 +1,19 @@
-import Hero from "../components/HomeUi/Hero"
-import SaleBanner from "../components/HomeUi/SaleBanner";
+import Hero from "../components/HomeUi/Hero";
+import CategoryTiles from "../components/HomeUi/CategoryTiles";
 import DealsSection from "../components/HomeUi/DealsSection";
+import NewArrivals from "../components/HomeUi/NewArrivals";
+import TrustStrip from "../components/HomeUi/TrustStrip";
 
 function Home() {
   return (
     <div>
-      <>
       <Hero />
-      <SaleBanner />
+      <CategoryTiles />
       <DealsSection />
-      </>
+      <NewArrivals />
+      <TrustStrip />
     </div>
-  )
+  );
 }
 
-export default Home
+export default Home;
