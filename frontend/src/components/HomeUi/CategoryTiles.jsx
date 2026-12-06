@@ -1,5 +1,5 @@
 // components/HomeUi/CategoryTiles.jsx (NAYI file) — "Shop by category": har category ki tile, asli product ki photo se.
-import { useContext, useMemo } from "react";
+import { useContext, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Package } from "lucide-react";
 import { ShopContext } from "../../context/ShopContext";
@@ -10,6 +10,27 @@ const INK = "#10140a";
 const ORDER = ["Clothes", "Tech", "Shoes", "Watches", "Others"];
 const norm = (s) => String(s ?? "").trim().toLowerCase();
 
+// photo na khule (file gum/ghalat link) to agli photo, aur sab fail hon to icon
+function Cover({ covers, alt }) {
+  const [i, setI] = useState(0);
+  const src = covers[i];
+  if (!src) {
+    return (
+      <span className="absolute inset-0 grid place-items-center text-neutral-400">
+        <Package className="h-10 w-10" />
+      </span>
+    );
+  }
+  return (
+    <img
+      src={imgSrc(src)}
+      alt={alt}
+      onError={() => setI((n) => n + 1)}
+      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+    />
+  );
+}
+
 export default function CategoryTiles() {
   const { products } = useContext(ShopContext);
 
@@ -17,8 +38,9 @@ export default function CategoryTiles() {
     const list = Array.isArray(products) ? products : [];
     return ORDER.map((name) => {
       const items = list.filter((p) => norm(p.category) === norm(name));
-      const cover = items.map((p) => getProductImages(p)[0]).find(Boolean);
-      return { name, count: items.length, cover };
+      // is category ke saare products ki photos (jo khul na sake unhe chhod kar agli try hoti hai)
+      const covers = items.map((p) => getProductImages(p)[0]).filter(Boolean);
+      return { name, count: items.length, covers };
     }).filter((t) => t.count > 0); // khali category nahi dikhate
   }, [products]);
 
@@ -41,17 +63,7 @@ export default function CategoryTiles() {
               to={`/collection?category=${encodeURIComponent(t.name)}`}
               className="group relative aspect-[4/5] overflow-hidden rounded-3xl bg-neutral-200"
             >
-              {t.cover ? (
-                <img
-                  src={imgSrc(t.cover)}
-                  alt={t.name}
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-                />
-              ) : (
-                <span className="absolute inset-0 grid place-items-center text-neutral-400">
-                  <Package className="h-10 w-10" />
-                </span>
-              )}
+              <Cover covers={t.covers} alt={t.name} />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
               <div className="absolute inset-x-4 bottom-4 flex items-end justify-between text-white">
                 <div>
