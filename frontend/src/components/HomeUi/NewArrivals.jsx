@@ -49,7 +49,8 @@ function Card({ product, index, total, progress, config }) {
   const shade = useTransform(offset, [-2, -0.5, 0, 0.5, 2], [0.5, 0.2, 0, 0.2, 0.5]);
   const textOpacity = useTransform(offset, [-0.5, 0, 0.5], [0, 1, 0]);
 
-  const img = getProductImages(product)[0];
+  const [bad, setBad] = useState(false);
+  const img = bad ? "" : getProductImages(product)[0];
 
   return (
     <motion.div
@@ -61,6 +62,7 @@ function Card({ product, index, total, progress, config }) {
           src={imgSrc(img)}
           alt={product.title}
           draggable={false}
+          onError={() => setBad(true)}
           className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
         />
       ) : (
@@ -99,7 +101,7 @@ export default function NewArrivals({ limit = MAX }) {
   const items = useMemo(() => {
     const list = Array.isArray(products) ? [...products] : [];
     list.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-    return list.filter((p) => getProductImages(p)[0]).slice(0, limit);
+    return list.slice(0, limit); // photo na bhi ho to product dikhta hai (icon ke saath)
   }, [products, limit]);
   const total = items.length;
 
@@ -134,8 +136,13 @@ export default function NewArrivals({ limit = MAX }) {
   };
 
   return (
-    <section className="bg-white px-3 py-8 sm:px-6 lg:px-10">
-      <div className="mx-auto max-w-7xl overflow-hidden rounded-[36px] px-4 py-10 text-white sm:px-8" style={{ background: INK }}>
+    <section className="relative z-0 bg-white px-3 py-8 sm:px-6 lg:px-10">
+      <div
+        className="isolate mx-auto max-w-7xl overflow-hidden rounded-[36px] px-4 py-10 text-white sm:px-8"
+        style={{
+          background: `radial-gradient(70% 90% at 100% 0%, rgba(212,175,55,.28), transparent 62%), radial-gradient(60% 70% at 0% 100%, rgba(212,175,55,.14), transparent 60%), ${INK}`,
+        }}
+      >
         <div className="flex items-end justify-between gap-4">
           <h2 className="text-3xl font-black tracking-tight sm:text-4xl">
             New <span style={{ color: LIME }}>arrivals</span>
@@ -146,7 +153,7 @@ export default function NewArrivals({ limit = MAX }) {
         </div>
 
         {/* cards */}
-        <div className="relative mx-auto mt-6 flex h-[22rem] w-full select-none items-center justify-center overflow-hidden sm:h-[28rem] lg:h-[32rem]">
+        <div className="relative isolate mx-auto mt-6 flex h-[22rem] w-full select-none items-center justify-center overflow-hidden sm:h-[28rem] lg:h-[32rem]">
           <motion.div
             drag="x"
             dragConstraints={{ left: 0, right: 0 }}

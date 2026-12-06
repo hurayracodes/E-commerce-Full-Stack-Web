@@ -1,4 +1,4 @@
-// Hero ke upar: search box + gol category strip, product data se categories.
+// components/HomeUi/HeroTop.jsx — Hero ke ANDAR: search box + gol category strip (dark background ke liye).
 import { useContext, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Search, LayoutGrid, Package } from "lucide-react";
@@ -13,7 +13,7 @@ const norm = (s) => String(s ?? "").trim().toLowerCase();
 function Bubble({ covers, fallback: Fallback }) {
   const [i, setI] = useState(0);
   const src = covers[i];
-  if (!src) return <Fallback className="h-7 w-7 text-neutral-400" />;
+  if (!src) return <Fallback className="h-7 w-7 text-white/50" />;
   return (
     <img
       src={imgSrc(src)}
@@ -45,23 +45,44 @@ export default function HeroTop() {
     return Array.from(grouped.values());
   }, [products]);
 
+  const searchResults = useMemo(() => {
+    const query = q.trim().toLowerCase();
+    if (!query) return [];
+    return (Array.isArray(products) ? products : [])
+      .filter((product) => String(product.title || "").toLowerCase().includes(query))
+      .slice(0, 5);
+  }, [products, q]);
+
+  const showAllResults = () => {
+    const query = q.trim();
+    navigate(query ? `/collection?search=${encodeURIComponent(query)}` : "/collection");
+  };
+
   const submit = (e) => {
     e.preventDefault();
-    const s = q.trim();
-    navigate(s ? `/collection?search=${encodeURIComponent(s)}` : "/collection");
+    showAllResults();
   };
 
   return (
-    <div className="mx-auto max-w-7xl pb-3 pt-1">
+    <div>
       {/* search */}
       <form onSubmit={submit} className="relative">
-        <Search className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-400" />
+        <Search className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-white/60" />
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search products…"
           aria-label="Search products"
-          className="w-full rounded-full border border-neutral-200 bg-neutral-50 py-3.5 pl-12 pr-28 text-sm font-medium text-neutral-900 outline-none transition-colors focus:border-neutral-900 focus:bg-white"
+          aria-expanded={Boolean(q.trim())}
+          aria-controls="hero-search-results"
+          className="w-full rounded-full py-3.5 pl-12 pr-28 text-sm font-medium text-white outline-none backdrop-blur-md placeholder:text-white/60"
+          style={{
+            background: "rgba(255,255,255,0.10)",
+            border: "1px solid rgba(255,255,255,0.30)",
+            color: "#fff",
+          }}
+          onFocus={(e) => (e.target.style.borderColor = LIME)}
+          onBlur={(e) => (e.target.style.borderColor = "rgba(255,255,255,0.30)")}
         />
         <button
           type="submit"
@@ -70,6 +91,44 @@ export default function HeroTop() {
         >
           Search
         </button>
+        {q.trim() && (
+          <div
+            id="hero-search-results"
+            className="absolute left-0 right-0 top-full z-20 mt-2 rounded-2xl border border-neutral-200 bg-white p-2 text-neutral-900 shadow-xl"
+            role="listbox"
+            aria-label="Product search results"
+          >
+            {searchResults.length ? (
+              searchResults.map((product) => (
+                <button
+                  key={product._id || product.id || product.title}
+                  type="button"
+                  role="option"
+                  aria-selected="false"
+                  onClick={() => {
+                    const id = product._id || product.id;
+                    if (id) navigate(`/product/${id}`);
+                  }}
+                  className="block w-full rounded-xl px-3 py-2 text-left transition-colors hover:bg-neutral-100"
+                >
+                  <span className="block truncate text-sm font-bold">{product.title}</span>
+                  <span className="block truncate text-xs text-neutral-500">
+                    {product.category || "Others"}
+                  </span>
+                </button>
+              ))
+            ) : (
+              <p className="px-3 py-2 text-sm text-neutral-500">No matching products yet.</p>
+            )}
+            <button
+              type="button"
+              onClick={showAllResults}
+              className="mt-1 w-full rounded-xl border-t border-neutral-100 px-3 py-2 text-left text-sm font-bold text-neutral-900 hover:bg-neutral-50"
+            >
+              View all results
+            </button>
+          </div>
+        )}
       </form>
 
       {/* categories */}
@@ -79,7 +138,7 @@ export default function HeroTop() {
             <span className="grid h-16 w-16 place-items-center rounded-full sm:h-20 sm:w-20" style={{ background: LIME, color: INK }}>
               <LayoutGrid className="h-6 w-6" />
             </span>
-            <span className="text-xs font-bold text-neutral-900 sm:text-sm">All</span>
+            <span className="text-xs font-bold text-white sm:text-sm">All</span>
           </Link>
 
           {items.map((c) => (
@@ -88,10 +147,10 @@ export default function HeroTop() {
               to={`/collection?category=${encodeURIComponent(c.name)}`}
               className="group flex w-20 shrink-0 flex-col items-center gap-2 text-center sm:w-24"
             >
-              <span className="grid h-16 w-16 place-items-center overflow-hidden rounded-full bg-neutral-100 ring-2 ring-transparent transition-all group-hover:ring-[#C5F24E] sm:h-20 sm:w-20">
+              <span className="grid h-16 w-16 place-items-center overflow-hidden rounded-full bg-white/10 ring-2 ring-white/20 transition-all group-hover:ring-[#C5F24E] sm:h-20 sm:w-20">
                 <Bubble covers={c.covers} fallback={Package} />
               </span>
-              <span className="line-clamp-2 text-xs font-bold leading-tight text-neutral-900 sm:text-sm">{c.name}</span>
+              <span className="line-clamp-2 text-xs font-bold leading-tight text-white sm:text-sm">{c.name}</span>
             </Link>
           ))}
         </nav>
