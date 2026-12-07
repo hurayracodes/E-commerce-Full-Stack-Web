@@ -1,18 +1,18 @@
-// components/HomeUi/Hero.jsx — full-width hero: bari headline + glass stat cards + neeche BEST SELLER cards.
-// Sab kuch asli data se (koi demo nahi). Background photo apni lagani ho to HERO_IMAGE mein URL daalein.
-import { useContext, useMemo, useState } from "react";
+// components/HomeUi/Hero.jsx — hero: search + categories (andar), bara headline, neeche asli BEST SELLER cards.
+// Background sirf rang ka (halka sky blue + kala), photo nahi. Mouse ke paas "paani ka daira" effect (motion).
+import { useContext, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
-import { ArrowRight, Plus, Check, Package, Flame } from "lucide-react";
+import { ArrowRight, Plus, Check, Package } from "lucide-react";
 import { ShopContext } from "../../context/ShopContext"; // path apne folder ke hisaab se
 import { imgSrc, getProductImages } from "../../utils/Helpers";
-import { isOnSale, discountLabel, activeSaleName } from "../../utils/pricing";
+import { isOnSale, discountLabel } from "../../utils/pricing";
 import useBestSellers from "../../hooks/useBestSellers";
 import PriceTag from "./PriceTag";
 import HeroTop from "./HeroTop";
-import useCategories from "../../hooks/useCategories";
 import HeroBackdrop from "./HeroBackdrop";
-import HeroHeadline from "./HeroHeadline";
+import LiquidHeadline from "./LiquidHeadline";
+import { PRODUCT_CATEGORIES } from "../../utils/categories";
 
 // Google Fonts (headline: Bricolage Grotesque, baqi text: DM Sans). index.html mein kuch lagane ki zarurat nahi.
 const FONT_CSS =
@@ -21,7 +21,7 @@ const FONT_CSS =
 const LIME = "#C5F24E";
 const INK = "#10140a";
 
-// Apni background photo (Cloudinary/koi bhi https link). Khali chhodein to rang wala gradient chalega.
+// Apni background photo lagani ho to link yahan daalein. Khali = sirf rang (jaisa ab hai).
 const HERO_IMAGE = "";
 
 const PASTELS = ["#fde4ec", "#fdf1cc", "#e3e9fd", "#e2f5e0"];
@@ -93,78 +93,63 @@ function MiniCard({ product, i, tag }) {
 
 function Hero() {
   const { products } = useContext(ShopContext);
-  const list = useMemo(() => (Array.isArray(products) ? products : []), [products]);
+  const list = Array.isArray(products) ? products : [];
   const { bestSellers } = useBestSellers(3);
-  const { categories: cats } = useCategories();
-  // "Clothes, shoes aur watches" — admin ki categories se (hardcoded nahi)
-  const names = cats.map((c) => c.name.toLowerCase());
+  const heroRef = useRef(null);
+
+  const names = [...new Set(
+    list
+      .map((product) => String(product.category ?? "").trim())
+      .filter((name) => PRODUCT_CATEGORIES.includes(name))
+  )].map((name) => name.toLowerCase());
   const catText =
     names.length > 1 ? `${names.slice(0, -1).join(", ")} aur ${names[names.length - 1]}` : names[0] || "products";
 
-  const cards = bestSellers.slice(0, 3);
-
-  const sale = useMemo(() => list.filter((p) => isOnSale(p)), [list]);
-  const saleName = activeSaleName(list);
-  const maxPct = sale.reduce((m, p) => Math.max(m, Math.round(Number(p.discountPercentage) || 0)), 0);
+  // Neeche ke cards: SIRF asli best sellers (jo bik chuke hain), zyada se zyada 3. Baqi products se bharte nahi.
+  // Sirf jab abhi tak koi order hi na hua ho, tab section khali na rahe is liye naye products ("New in").
+  const hasBest = bestSellers.length > 0;
+  const cards = (hasBest ? bestSellers : list).slice(0, 3);
 
   return (
-    <section className="bg-white px-3 py-3 sm:px-6 lg:px-10" style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}>
+    <section className="bg-white" style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}>
       <style>{FONT_CSS}</style>
       <div
-        className="relative mx-auto flex min-h-[640px] max-w-7xl flex-col justify-between overflow-hidden rounded-[36px] border border-black/5 text-[#10140a] lg:min-h-[680px]"
-        style={{ background: "#f4efe1" }}
+        ref={heroRef}
+        className="relative flex min-h-[640px] w-full flex-col justify-between overflow-hidden text-white lg:min-h-[680px]"
+        style={{ background: "#0a111c" }}
       >
         <HeroBackdrop image={HERO_IMAGE} />
 
-        {/* ---- top: search + categories (hero ke andar) ---- */}
-        <div className="relative z-20 p-5 sm:p-8">
+        {/* ---- top: search + categories ---- */}
+        <div className="relative z-20 px-4 pb-5 pt-5 sm:px-10 sm:pt-8 lg:px-14">
           <HeroTop />
         </div>
 
         {/* ---- bottom: headline (left) + best seller cards (right) ---- */}
-        <div className="relative z-20 flex flex-col gap-8 p-5 pt-0 sm:p-8 sm:pt-0 lg:flex-row lg:items-end lg:justify-between">
+        <div className="relative z-20 flex flex-col gap-8 px-4 pb-8 sm:px-10 sm:pb-10 lg:flex-row lg:items-end lg:justify-between lg:px-14">
           <div className="max-w-2xl">
-            {maxPct > 0 && (
-              <span
-                className="mb-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest"
-                style={{ background: INK, color: LIME }}
-              >
-                <Flame className="h-3.5 w-3.5" /> {saleName || "Sale is live"}
-              </span>
-            )}
-            <HeroHeadline
-              lines={maxPct > 0 ? [saleName || "Big sale", `up to ${maxPct}% off`] : ["Shop the best,", "pay on delivery."]}
-            />
-            <p className="mt-6 max-w-md text-sm leading-relaxed text-neutral-600 sm:text-base">
+            <LiquidHeadline boundsRef={heroRef} lines={["Shop the best,", "pay on delivery."]} />
+            <p className="mt-6 max-w-md text-sm leading-relaxed text-white/75 sm:text-base">
               {catText.charAt(0).toUpperCase() + catText.slice(1)} — pasand karein, cash on delivery ke saath seedha aap ke darwaze par.
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div className="mt-7">
               <Link
                 to="/collection"
-                className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold"
-                style={{ background: INK, color: LIME }}
+                className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-neutral-900"
               >
                 Shop collection <ArrowRight className="h-4 w-4" />
               </Link>
-              {maxPct > 0 && (
-                <Link
-                  to="/collection"
-                  className="inline-flex items-center rounded-full border border-[#10140a]/25 bg-white/60 px-6 py-3 text-sm font-bold text-[#10140a] backdrop-blur-md"
-                >
-                  View deals
-                </Link>
-              )}
             </div>
           </div>
 
           {cards.length > 0 && (
             <div className="min-w-0 lg:shrink-0">
-              <p className="mb-2 text-xs font-bold uppercase tracking-widest text-neutral-500">
-                Best sellers
+              <p className="mb-2 text-xs font-bold uppercase tracking-widest text-white/70">
+                {hasBest ? "Best sellers" : "New in"}
               </p>
-              <div className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:px-0 lg:overflow-visible">
+              <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 lg:overflow-visible">
                 {cards.map((p, i) => (
-                  <MiniCard key={p._id} product={p} i={i} tag="Best seller" />
+                  <MiniCard key={p._id} product={p} i={i} tag={hasBest ? "Best seller" : "New"} />
                 ))}
               </div>
             </div>
