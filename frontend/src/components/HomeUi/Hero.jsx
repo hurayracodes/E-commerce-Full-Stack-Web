@@ -126,6 +126,11 @@ function Hero() {
         {/* ---- bottom: headline (left) + best seller cards (right) ---- */}
         <div className="relative z-20 flex flex-col gap-8 px-4 sm:px-10 lg:flex-row lg:items-end lg:justify-between lg:px-14">
           <div className="max-w-2xl">
+              <h1 className="text-5xl font-semibold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
+                  Shop the best,
+                  <br />
+                  pay on delivery.
+            </h1>
             <p className="mt-6 max-w-md text-sm leading-relaxed text-white/75 sm:text-base">
               {catText.charAt(0).toUpperCase() + catText.slice(1)} — pasand karein, cash on delivery ke saath seedha aap ke darwaze par.
             </p>

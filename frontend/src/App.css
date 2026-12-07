@@ -1,4 +1,8 @@
 @import "tailwindcss";
+
 a.active hr{
     display: block;
+}
+style{
+    fontFamily: "'Roboto Flex Variable', sans-serif"
 }
