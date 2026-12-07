@@ -6,3 +6,7 @@ a.active hr{
 style{
     fontFamily: "'Roboto Flex Variable', sans-serif"
 }
+.me{
+    backgroundColor: rgba(0, 0, 0, 0.242);
+    background: #5aa7ea;
+}

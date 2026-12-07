@@ -2,7 +2,6 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "motion/react";
 import {
-  Search,
   ShoppingBag,
   Menu,
   X,
@@ -20,14 +19,13 @@ import {
 } from "lucide-react";
 import { AuthContext } from "../context/AuthContext";
 import { ShopContext } from "../context/ShopContext";
-import { PRODUCT_CATEGORIES } from "../utils/categories";
 
 /* ------------------------------------------------------------------ */
-/*  Colors: LIME (#C5F24E) = background + text on dark surfaces        */
-/*          INK  = text on lime surfaces                               */
+/*  Colors: INK (white) = navbar background                           */
+/*          LIME (#ed7619) = text/accent on white                      */
 /* ------------------------------------------------------------------ */
-const LIME = "#C5F24E";
-const INK = "#10140a";
+const LIME = "#ff8a2b"; // orange (text/accent) — black par zyada saaf nazar aane ke liye thoda roshan
+const INK = "#f1f1ee"; // white (background)
 
 const LINKS = [
   { to: "/", label: "Home" },
@@ -45,58 +43,12 @@ const MENU_ITEMS = [
   { label: "Sign out", to: "#", icon: LogOut },
 ];
 
-const TICKER = [
-  "Free shipping on orders over $50",
-  "New drops every Friday",
-  "Easy 30-day returns",
-  "Msee — shop smart",
-];
-
-function ProductSearchResults({ query, products, onSelect, onViewAll, className = "" }) {
-  const normalizedQuery = query.trim().toLowerCase();
-  if (!normalizedQuery) return null;
-
-  const results = (Array.isArray(products) ? products : [])
-    .filter((product) => String(product.title || "").toLowerCase().includes(normalizedQuery))
-    .slice(0, 5);
-
-  return (
-    <div
-      className={`rounded-2xl border border-neutral-200 bg-white p-2 text-neutral-900 shadow-xl ${className}`}
-      role="listbox"
-      aria-label="Product search results"
-    >
-      {results.length ? (
-        results.map((product) => (
-          <button
-            key={product._id || product.id || product.title}
-            type="button"
-            role="option"
-            aria-selected="false"
-            onClick={() => onSelect(product)}
-            className="block w-full rounded-xl px-3 py-2 text-left transition-colors hover:bg-neutral-100"
-          >
-            <span className="block truncate text-sm font-bold">{product.title}</span>
-            {PRODUCT_CATEGORIES.includes(product.category) && (
-              <span className="block truncate text-xs text-neutral-500">
-                {product.category}
-              </span>
-            )}
-          </button>
-        ))
-      ) : (
-        <p className="px-3 py-2 text-sm text-neutral-500">No matching products yet.</p>
-      )}
-      <button
-        type="button"
-        onClick={onViewAll}
-        className="mt-1 w-full rounded-xl border-t border-neutral-100 px-3 py-2 text-left text-sm font-bold text-neutral-900 hover:bg-neutral-50"
-      >
-        View all results
-      </button>
-    </div>
-  );
-}
+// const TICKER = [
+//   "Free shipping on orders over $50",
+//   "New drops every Friday",
+//   "Easy 30-day returns",
+//   "Msee — shop smart",
+// ];
 
 /* Text that "rolls" up on hover */
 function RollText({ children }) {
@@ -119,7 +71,7 @@ function Navigation() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useContext(AuthContext);
-  const { cartCount, clearCart, products } = useContext(ShopContext);
+  const { cartCount, clearCart } = useContext(ShopContext);
 
   // Options menu: admin ko Create Product, logged-in ko Sign out, guest ko Login/Register
   const menuItems = user
@@ -144,11 +96,8 @@ function Navigation() {
   };
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [query, setQuery] = useState("");
   const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef(null);
-  const searchRef = useRef(null);
 
   const { scrollY } = useScroll();
   useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 24));
@@ -157,7 +106,6 @@ function Navigation() {
   useEffect(() => {
     setMobileOpen(false);
     setMenuOpen(false);
-    setSearchOpen(false);
   }, [location.pathname]);
 
   // outside click + escape
@@ -168,7 +116,6 @@ function Navigation() {
     const onKey = (e) => {
       if (e.key === "Escape") {
         setMenuOpen(false);
-        setSearchOpen(false);
         setMobileOpen(false);
       }
     };
@@ -188,55 +135,12 @@ function Navigation() {
     };
   }, [mobileOpen]);
 
-  useEffect(() => {
-    if (searchOpen) searchRef.current?.focus();
-  }, [searchOpen]);
-
-  const showAllSearchResults = () => {
-    const q = query.trim();
-    if (!q) return;
-    navigate(`/collection?search=${encodeURIComponent(q)}`);
-    setMobileOpen(false);
-    setSearchOpen(false);
-  };
-
-  const submitSearch = (e) => {
-    e.preventDefault();
-    showAllSearchResults();
-  };
-
-  const selectSearchResult = (product) => {
-    const id = product._id || product.id;
-    if (!id) return;
-    navigate(`/product/${id}`);
-    setMobileOpen(false);
-    setSearchOpen(false);
-  };
-
-  // Type karte hi live filter: Collection page par URL ?search= update hota rehta hai
-  const handleQueryChange = (value) => {
-    setQuery(value);
-    if (location.pathname === "/collection") {
-      const q = value.trim();
-      navigate(q ? `/collection?search=${encodeURIComponent(q)}` : "/collection", {
-        replace: true,
-      });
-    }
-  };
-
-  // URL se search text wapas input mein sync karo
-  useEffect(() => {
-    if (location.pathname === "/collection") {
-      setQuery(new URLSearchParams(location.search).get("search") || "");
-    }
-  }, [location.pathname, location.search]);
-
   return (
     <header className="sticky top-0 z-50 w-full">
-      {/* ---------- Ticker strip (ink bg, lime text) ---------- */}
+      {/* ---------- Ticker strip: abhi band hai. Dobara chalane ke liye neeche wala comment hata dein ----------
       <div
         className="overflow-hidden text-[11px] font-semibold uppercase tracking-[0.18em]"
-        style={{ background: INK, color: LIME }}
+        style={{ background: LIME, color: INK }}
       >
         <motion.div
           className="flex w-max gap-12 whitespace-nowrap py-1.5"
@@ -251,39 +155,36 @@ function Navigation() {
           ))}
         </motion.div>
       </div>
+      */}
 
       {/* ---------- Main bar (lime bg, ink text) ---------- */}
       <motion.nav
-        animate={{
-          paddingTop: scrolled ? 8 : 14,
-          paddingBottom: scrolled ? 8 : 14,
-        }}
-        transition={{ duration: 0.25 }}
         className="relative rounded-none px-4 sm:px-6 lg:px-10"
         style={{
-          background: LIME,
-          color: INK,
+          background: INK,
+          color: LIME,
+          borderBottom: "1px solid rgba(255,138,43,.45)",
           boxShadow: scrolled ? "0 14px 30px -12px rgba(16,20,10,.45)" : "none",
         }}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
+        {/* items-stretch + fixed height: beech wala black block upar se neeche tak poora bharta hai */}
+        <motion.div
+          animate={{ height: scrolled ? 58 : 70 }}
+          transition={{ duration: 0.25 }}
+          className="mx-auto flex max-w-7xl items-stretch justify-between gap-4"
+        >
           {/* Logo */}
-          <Link to="/" className="group flex items-center gap-2.5">
-            <motion.span
-              whileHover={{ rotate: 90, scale: 1.08 }}
-              transition={{ type: "spring", stiffness: 300, damping: 14 }}
-              className="grid h-10 w-10 place-items-center rounded-full text-lg font-black"
-              style={{ background: INK, color: LIME }}
-            >
-              spellEXP
-            </motion.span>
+          <Link to="/" className="group flex items-center gap-2.5 self-center">
+            <span className="text-lg font-black tracking-tight" style={{ color: LIME }}>
+              SPELLEXP
+            </span>
             
           </Link>
 
           {/* Desktop links */}
           <ul
-            className="hidden items-center gap-1 rounded-full p-1 md:flex"
-            style={{ background: "rgba(16,20,10,0.08)" }}
+            className="hidden items-center gap-1 rounded-none px-3 md:flex"
+            // style={{ background: "#000" }}
           >
             {LINKS.map((l) => (
               <li key={l.to}>
@@ -295,10 +196,10 @@ function Navigation() {
                           layoutId="lime-active"
                           transition={{ type: "spring", stiffness: 420, damping: 32 }}
                           className="absolute inset-0 -z-10 rounded-full"
-                          style={{ background: INK }}
+                          style={{ background: LIME }}
                         />
                       )}
-                      <span style={{ color: isActive ? LIME : INK }}>
+                      <span style={{ color: isActive ? INK : LIME }}>
                         <RollText>{l.label}</RollText>
                       </span>
                     </span>
@@ -309,53 +210,14 @@ function Navigation() {
           </ul>
 
           {/* Right actions */}
-          <div className="flex items-center gap-2">
-            {/* Search */}
-            <form onSubmit={submitSearch} className="relative hidden items-center md:flex">
-              <motion.div
-                animate={{ width: searchOpen ? 220 : 42 }}
-                transition={{ type: "spring", stiffness: 260, damping: 26 }}
-                className="flex h-10 items-center overflow-hidden rounded-full"
-                style={{
-                  background: searchOpen ? INK : "rgba(16,20,10,0.08)",
-                  color: searchOpen ? LIME : INK,
-                }}
-              >
-                <button
-                  type={searchOpen && query ? "submit" : "button"}
-                  onClick={() => !searchOpen && setSearchOpen(true)}
-                  aria-label="Search"
-                  className="grid h-10 w-10 shrink-0 place-items-center"
-                >
-                  <Search className="h-[18px] w-[18px]" />
-                </button>
-                <input
-                  ref={searchRef}
-                  value={query}
-                  onChange={(e) => handleQueryChange(e.target.value)}
-                  onBlur={() => !query && setSearchOpen(false)}
-                  placeholder="Search products…"
-                  className="w-full bg-transparent pr-3 text-sm font-medium outline-none placeholder:text-[#C5F24E]/50"
-                />
-              </motion.div>
-              {searchOpen && (
-                <ProductSearchResults
-                  query={query}
-                  products={products}
-                  onSelect={selectSearchResult}
-                  onViewAll={showAllSearchResults}
-                  className="absolute left-0 top-full z-[60] mt-2 w-72"
-                />
-              )}
-            </form>
-
+          <div className="flex items-center gap-2 self-center">
             {/* Options dropdown */}
             <div ref={menuRef} className="relative hidden md:block">
               <button
                 onClick={() => setMenuOpen((v) => !v)}
                 aria-expanded={menuOpen}
                 className="group flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-bold"
-                style={{ background: "rgba(16,20,10,0.08)" }}
+                style={{ background: "rgba(255,138,43,0.16)" }}
               >
                 <RollText>{user ? user.name.split(" ")[0] : "Options"}</RollText>
                 <ChevronDown
@@ -371,7 +233,7 @@ function Navigation() {
                     exit={{ opacity: 0, y: -8, scale: 0.96 }}
                     transition={{ duration: 0.18 }}
                     className="absolute right-0 top-[calc(100%+12px)] w-60 origin-top-right rounded-2xl p-2 shadow-2xl"
-                    style={{ background: INK, color: LIME }}
+                    style={{ background: INK, color: LIME, border: "1px solid rgba(255,138,43,.4)" }}
                   >
                     {menuItems.map((item) => {
                       const Icon = item.icon;
@@ -380,7 +242,7 @@ function Navigation() {
                           key={item.label}
                           to={item.to}
                           onClick={() => handleMenuItem(item)}
-                          className="group flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors hover:text-[#10140a]"
+                          className="group flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors hover:text-black"
                           style={{ ["--hov"]: LIME }}
                           onMouseEnter={(e) => (e.currentTarget.style.background = LIME)}
                           onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
@@ -404,7 +266,7 @@ function Navigation() {
                 whileHover={{ scale: 1.06 }}
                 whileTap={{ scale: 0.94 }}
                 className="relative flex h-10 items-center gap-2 rounded-full pl-3.5 pr-4 text-sm font-bold"
-                style={{ background: INK, color: LIME }}
+                style={{ background: LIME, color: INK }}
               >
                 {user?.role === "admin" ? (
                   <ClipboardList className="h-[18px] w-[18px]" />
@@ -420,7 +282,7 @@ function Navigation() {
                       animate={{ scale: 1 }}
                       exit={{ scale: 0 }}
                       className="grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] font-black"
-                      style={{ background: LIME, color: INK }}
+                      style={{ background: INK, color: LIME }}
                     >
                       {cartCount}
                     </motion.span>
@@ -433,13 +295,13 @@ function Navigation() {
             <button
               onClick={() => setMobileOpen((v) => !v)}
               aria-label="Menu"
-              className="grid h-10 w-10 place-items-center rounded-full md:hidden"
-              style={{ background: "rgba(16,20,10,0.08)" }}
+              className="grid h-10 w-10 place-items-center rounded-l-2xl md:hidden"
+              style={{ background: "rgba(237,118,25,0" }}
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
-        </div>
+        </motion.div>
       </motion.nav>
 
       {/* ---------- Mobile full-screen menu (ink bg, lime text) ---------- */}
@@ -453,29 +315,6 @@ function Navigation() {
             className="fixed inset-0 top-0 z-[-1] flex flex-col px-6 pb-8 pt-28 md:hidden"
             style={{ background: INK, color: LIME }}
           >
-            <div className="relative mb-8">
-              <form
-                onSubmit={submitSearch}
-                className="flex items-center gap-3 rounded-full border px-4 py-3"
-                style={{ borderColor: "rgba(197,242,78,.35)" }}
-              >
-                <Search className="h-5 w-5" />
-                <input
-                  value={query}
-                  onChange={(e) => handleQueryChange(e.target.value)}
-                  placeholder="Search products…"
-                  className="w-full bg-transparent text-base font-medium outline-none placeholder:text-[#C5F24E]/50"
-                />
-              </form>
-              <ProductSearchResults
-                query={query}
-                products={products}
-                onSelect={selectSearchResult}
-                onViewAll={showAllSearchResults}
-                className="mt-2"
-              />
-            </div>
-
             <ul className="flex flex-1 flex-col gap-1">
               {LINKS.map((l, i) => (
                 <motion.li
@@ -489,7 +328,7 @@ function Navigation() {
                     end={l.to === "/"}
                     className="flex items-end justify-between border-b py-3 text-5xl font-black tracking-tight"
                     style={({ isActive }) => ({
-                      borderColor: "rgba(197,242,78,.2)",
+                      borderColor: "rgba(255,138,43,.25)",
                       opacity: isActive ? 1 : 0.6,
                     })}
                   >
