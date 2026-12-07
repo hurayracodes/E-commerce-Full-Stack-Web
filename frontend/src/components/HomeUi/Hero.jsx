@@ -101,12 +101,8 @@ function Hero() {
   const catText =
     names.length > 1 ? `${names.slice(0, -1).join(", ")} aur ${names[names.length - 1]}` : names[0] || "products";
 
-  // neeche ke 3 cards: asli best sellers; abhi koi order na ho to naye products
-  // Sirf ASLI best sellers (jo bik chuke hain). Naye products se bharte nahi.
-  // Jab tak koi order na hua ho (bestSellers khali), tab hi section khali na rahe is liye naye products.
-  const hasBest = bestSellers.length > 0;
-  const cards = (hasBest ? bestSellers : list).slice(0, 3);
-  
+  const cards = bestSellers.slice(0, 3);
+
   const sale = useMemo(() => list.filter((p) => isOnSale(p)), [list]);
   const saleName = activeSaleName(list);
   const maxPct = sale.reduce((m, p) => Math.max(m, Math.round(Number(p.discountPercentage) || 0)), 0);
@@ -164,11 +160,11 @@ function Hero() {
           {cards.length > 0 && (
             <div className="min-w-0 lg:shrink-0">
               <p className="mb-2 text-xs font-bold uppercase tracking-widest text-neutral-500">
-                {hasBest ? "Best sellers" : "New in"}
+                Best sellers
               </p>
               <div className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:px-0 lg:overflow-visible">
                 {cards.map((p, i) => (
-                  <MiniCard key={p._id} product={p} i={i} tag={hasBest ? "Best seller" : "New"} />
+                  <MiniCard key={p._id} product={p} i={i} tag="Best seller" />
                 ))}
               </div>
             </div>
