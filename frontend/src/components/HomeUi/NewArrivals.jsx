@@ -14,7 +14,6 @@ import { ChevronLeft, ChevronRight, ArrowUpRight, Package } from "lucide-react";
 import { ShopContext } from "../../context/ShopContext";
 import { imgSrc, getProductImages } from "../../utils/Helpers";
 import { isOnSale, discountLabel } from "../../utils/pricing";
-import { PRODUCT_CATEGORIES } from "../../utils/categories";
 import PriceTag from "./PriceTag";
 
 const LIME = "#C5F24E";
@@ -55,6 +54,7 @@ function Card({ product, index, total, progress, config }) {
 
   return (
     <motion.div
+      data-card-index={index}
       style={{ x, rotate, y, scale, opacity, zIndex }}
       className="group pointer-events-none absolute h-56 w-44 overflow-hidden rounded-2xl bg-neutral-800 sm:h-80 sm:w-56 lg:h-96 lg:w-64"
     >
@@ -79,11 +79,7 @@ function Card({ product, index, total, progress, config }) {
         className="absolute right-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-widest sm:right-5 sm:top-5 sm:text-xs"
         style={isOnSale(product) ? { background: "#dc2626", color: "#fff" } : { background: "rgba(255,255,255,.95)", color: "#000" }}
       >
-        {isOnSale(product)
-          ? discountLabel(product)
-          : PRODUCT_CATEGORIES.includes(product.category)
-          ? product.category
-          : "New"}
+        {isOnSale(product) ? discountLabel(product) : product.category || "New"}
       </span>
 
       <motion.div
@@ -114,6 +110,8 @@ export default function NewArrivals({ limit = MAX }) {
   const startProgress = useRef(0);
   const [width, setWidth] = useState(typeof window === "undefined" ? 1200 : window.innerWidth);
   const [current, setCurrent] = useState(0);
+  const stageRef = useRef(null);
+  const [overCard, setOverCard] = useState(false); // mouse beech wale card ke upar hai?
 
   useEffect(() => {
     const onResize = () => setWidth(window.innerWidth);
@@ -133,6 +131,24 @@ export default function NewArrivals({ limit = MAX }) {
   const goTo = (target) =>
     animate(progress, target, { type: "spring", stiffness: 200, damping: 30, mass: 1 });
   const step = (dir) => goTo(Math.round(progress.get()) + dir);
+
+  // Beech wale card ka asli dabba (screen par). Sirf isi par click se product khulta hai.
+  const centerRect = () => {
+    const idx = mod(Math.round(progress.get()), total);
+    return stageRef.current?.querySelector(`[data-card-index="${idx}"]`)?.getBoundingClientRect() || null;
+  };
+  const inside = (e, r) => r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+
+  const onPointerMove = (e) => {
+    const on = !!inside(e, centerRect());
+    if (on !== overCard) setOverCard(on);
+  };
+
+  const onTap = (e) => {
+    // drag ke baad ya card ghoomte waqt (abhi settle nahi hua) kuch nahi khulta
+    if (Math.abs(progress.get() - Math.round(progress.get())) > 0.12) return;
+    if (inside(e, centerRect())) navigate(`/product/${product._id}`);
+  };
 
   const onDragEnd = (_, info) => {
     const shift = -info.offset.x / config.distanceDivisor + -info.velocity.x / config.velocityDivisor;
@@ -158,7 +174,7 @@ export default function NewArrivals({ limit = MAX }) {
         </div>
 
         {/* cards */}
-        <div className="relative isolate mx-auto mt-6 flex h-[22rem] w-full select-none items-center justify-center overflow-hidden sm:h-[28rem] lg:h-[32rem]">
+        <div ref={stageRef} className="relative isolate mx-auto mt-6 flex h-[22rem] w-full select-none items-center justify-center overflow-hidden sm:h-[28rem] lg:h-[32rem]">
           <motion.div
             drag="x"
             dragConstraints={{ left: 0, right: 0 }}
@@ -166,9 +182,10 @@ export default function NewArrivals({ limit = MAX }) {
             onDragStart={() => (startProgress.current = progress.get())}
             onDrag={(_, info) => progress.set(progress.get() - info.delta.x / config.sensitivity)}
             onDragEnd={onDragEnd}
-            onTap={() => navigate(`/product/${product._id}`)}
-            className="absolute inset-0 z-50 cursor-grab active:cursor-grabbing"
-            aria-label={`Open ${product.title}`}
+            onTap={(e) => onTap(e)}
+            onPointerMove={onPointerMove}
+            onPointerLeave={() => setOverCard(false)}
+            className={`absolute inset-0 z-50 active:cursor-grabbing ${overCard ? "cursor-pointer" : "cursor-grab"}`}
           />
           {items.map((p, i) => (
             <Card key={p._id} product={p} index={i} total={total} progress={progress} config={config} />
