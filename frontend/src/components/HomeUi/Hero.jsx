@@ -11,9 +11,7 @@ import useBestSellers from "../../hooks/useBestSellers";
 import PriceTag from "./PriceTag";
 import HeroTop from "./HeroTop";
 import HeroBackdrop from "./HeroBackdrop";
-import LiquidHeadline from "./LiquidHeadline";
 import { PRODUCT_CATEGORIES } from "../../utils/categories";
-
 // Google Fonts (headline: Bricolage Grotesque, baqi text: DM Sans). index.html mein kuch lagane ki zarurat nahi.
 const FONT_CSS =
   "@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Sans:wght@400;500;600;700&display=swap');";
@@ -115,7 +113,7 @@ function Hero() {
       <style>{FONT_CSS}</style>
       <div
         ref={heroRef}
-        className="relative flex min-h-[640px] w-full flex-col justify-between overflow-hidden text-white lg:min-h-[680px]"
+        className="relative flex w-full flex-col gap-8 overflow-hidden pb-8 text-white sm:gap-10 sm:pb-10"
         style={{ background: "#0a111c" }}
       >
         <HeroBackdrop image={HERO_IMAGE} />
@@ -126,9 +124,8 @@ function Hero() {
         </div>
 
         {/* ---- bottom: headline (left) + best seller cards (right) ---- */}
-        <div className="relative z-20 flex flex-col gap-8 px-4 pb-8 sm:px-10 sm:pb-10 lg:flex-row lg:items-end lg:justify-between lg:px-14">
+        <div className="relative z-20 flex flex-col gap-8 px-4 sm:px-10 lg:flex-row lg:items-end lg:justify-between lg:px-14">
           <div className="max-w-2xl">
-            <LiquidHeadline boundsRef={heroRef} lines={["Shop the best,", "pay on delivery."]} />
             <p className="mt-6 max-w-md text-sm leading-relaxed text-white/75 sm:text-base">
               {catText.charAt(0).toUpperCase() + catText.slice(1)} — pasand karein, cash on delivery ke saath seedha aap ke darwaze par.
             </p>

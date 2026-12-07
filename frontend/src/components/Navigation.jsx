@@ -275,11 +275,9 @@ function Navigation() {
               className="grid h-10 w-10 place-items-center rounded-full text-lg font-black"
               style={{ background: INK, color: LIME }}
             >
-              M
+              spellEXP
             </motion.span>
-            <span className="text-2xl font-black tracking-tight">
-              Msee<span className="text-[#10140a]/50">.</span>
-            </span>
+            
           </Link>
 
           {/* Desktop links */}
