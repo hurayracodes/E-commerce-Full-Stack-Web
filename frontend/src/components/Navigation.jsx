@@ -157,12 +157,12 @@ function Navigation() {
       </div>
       */}
 
-      {/* ---------- Main bar (lime bg, ink text) ---------- */}
+      {/* ---------- Main bar ---------- */}
       <motion.nav
         className="relative rounded-none px-4 sm:px-6 lg:px-10"
         style={{
-          background: INK,
-          color: LIME,
+          background: "#360863",
+          color: "#fff",
           borderBottom: "1px solid rgba(255,138,43,.45)",
           boxShadow: scrolled ? "0 14px 30px -12px rgba(16,20,10,.45)" : "none",
         }}
@@ -175,7 +175,7 @@ function Navigation() {
         >
           {/* Logo */}
           <Link to="/" className="group flex items-center gap-2.5 self-center">
-            <span className="text-lg font-black tracking-tight" style={{ color: LIME }}>
+            <span className="text-lg font-black tracking-tight" style={{ color: "#fff" }}>
               SPELLEXP
             </span>
             
@@ -188,22 +188,8 @@ function Navigation() {
           >
             {LINKS.map((l) => (
               <li key={l.to}>
-                <NavLink to={l.to} end={l.to === "/"} className="group relative block">
-                  {({ isActive }) => (
-                    <span className="relative z-10 block px-4 py-2 text-sm font-bold">
-                      {isActive && (
-                        <motion.span
-                          layoutId="lime-active"
-                          transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                          className="absolute inset-0 -z-10 rounded-full"
-                          style={{ background: LIME }}
-                        />
-                      )}
-                      <span style={{ color: isActive ? INK : LIME }}>
-                        <RollText>{l.label}</RollText>
-                      </span>
-                    </span>
-                  )}
+                <NavLink to={l.to} end={l.to === "/"} className="block px-4 py-2 text-sm font-bold text-white">
+                  {l.label}
                 </NavLink>
               </li>
             ))}
@@ -304,7 +290,7 @@ function Navigation() {
         </motion.div>
       </motion.nav>
 
-      {/* ---------- Mobile full-screen menu (ink bg, lime text) ---------- */}
+      {/* ---------- Mobile full-screen menu ---------- */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
@@ -313,7 +299,7 @@ function Navigation() {
             exit={{ clipPath: "circle(0% at 90% 4%)" }}
             transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
             className="fixed inset-0 top-0 z-[-1] flex flex-col px-6 pb-8 pt-28 md:hidden"
-            style={{ background: INK, color: LIME }}
+            style={{ background: "#360863", color: "#fff" }}
           >
             <ul className="flex flex-1 flex-col gap-1">
               {LINKS.map((l, i) => (
@@ -327,10 +313,7 @@ function Navigation() {
                     to={l.to}
                     end={l.to === "/"}
                     className="flex items-end justify-between border-b py-3 text-5xl font-black tracking-tight"
-                    style={({ isActive }) => ({
-                      borderColor: "rgba(255,138,43,.25)",
-                      opacity: isActive ? 1 : 0.6,
-                    })}
+                    style={{ borderColor: "rgba(255,255,255,.25)" }}
                   >
                     {l.label}
                     <ArrowUpRight className="mb-2 h-7 w-7" />
