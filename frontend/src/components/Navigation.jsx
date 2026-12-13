@@ -167,7 +167,6 @@ function Navigation() {
         style={{
           background: solid ? NAV_BG : "transparent",
           color: "#fff",
-          borderBottom: "1px solid rgba(255,255,255,.22)",
           boxShadow: scrolled ? "0 14px 30px -12px rgba(16,20,10,.45)" : "none",
         }}
       >
