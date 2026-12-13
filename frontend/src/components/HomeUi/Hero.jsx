@@ -1,5 +1,5 @@
 // components/HomeUi/Hero.jsx — hero: search + categories (andar), bara headline, neeche asli BEST SELLER cards.
-// Background sirf rang ka (halka sky blue + kala), photo nahi. Mouse ke paas "paani ka daira" effect (motion).
+// Background gehra red gradient (theme.js), navbar ke peeche tak.
 import { useContext, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
@@ -10,17 +10,13 @@ import { isOnSale, discountLabel } from "../../utils/pricing";
 import useBestSellers from "../../hooks/useBestSellers";
 import PriceTag from "./PriceTag";
 import HeroTop from "./HeroTop";
-import HeroBackdrop from "./HeroBackdrop";
+import { HERO_BG, DEEP_RED } from "../../utils/theme";
 import { PRODUCT_CATEGORIES } from "../../utils/categories";
 // Google Fonts (headline: Bricolage Grotesque, baqi text: DM Sans). index.html mein kuch lagane ki zarurat nahi.
 const FONT_CSS =
   "@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Sans:wght@400;500;600;700&display=swap');";
 
-const LIME = "#C5F24E";
 const INK = "#10140a";
-
-// Apni background photo lagani ho to link yahan daalein. Khali = sirf rang (jaisa ab hai).
-const HERO_IMAGE = "";
 
 const PASTELS = ["#fde4ec", "#fdf1cc", "#e3e9fd", "#e2f5e0"];
 
@@ -66,7 +62,7 @@ function MiniCard({ product, i, tag }) {
             </span>
           )}
           {tag && (
-            <span className="absolute bottom-2 left-2 rounded-full px-2 py-0.5 text-[10px] font-extrabold" style={{ background: tag === "Best seller" ? LIME : "#fff", color: INK }}>
+            <span className="absolute bottom-2 left-2 rounded-full px-2 py-0.5 text-[10px] font-extrabold" style={{ background: tag === "Best seller" ? DEEP_RED : "#fff", color: tag === "Best seller" ? "#fff" : INK }}>
               {tag}
             </span>
           )}
@@ -79,7 +75,7 @@ function MiniCard({ product, i, tag }) {
             disabled={out}
             aria-label={hasSizes ? "Select size" : "Add to cart"}
             className="grid h-8 w-8 place-items-center rounded-full text-white transition-colors disabled:opacity-40"
-            style={{ background: added ? LIME : INK, color: added ? INK : "#fff" }}
+            style={{ background: added ? DEEP_RED : INK, color: "#fff" }}
           >
             {added ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
           </button>
@@ -109,15 +105,13 @@ function Hero() {
   const cards = (hasBest ? bestSellers : list).slice(0, 3);
 
   return (
-    <section className="bg-white" style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}>
+    <section className="-mt-[71px]" style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}>
       <style>{FONT_CSS}</style>
       <div
         ref={heroRef}
-        className="relative flex w-full flex-col gap-8 overflow-hidden pb-8 text-white sm:gap-10 sm:pb-10"
-        style={{ background: "#0a111c" }}
+        className="relative flex w-full flex-col gap-8 overflow-hidden pb-8 pt-[71px] text-white sm:gap-10 sm:pb-10"
+        style={{ background: HERO_BG }}
       >
-        <HeroBackdrop image={HERO_IMAGE} />
-
         {/* ---- top: search + categories ---- */}
         <div className="relative z-20 px-4 pb-5 pt-5 sm:px-10 sm:pt-8 lg:px-14">
           <HeroTop />

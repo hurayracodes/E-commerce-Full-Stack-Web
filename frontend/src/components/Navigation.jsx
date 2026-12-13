@@ -19,13 +19,14 @@ import {
 } from "lucide-react";
 import { AuthContext } from "../context/AuthContext";
 import { ShopContext } from "../context/ShopContext";
+import { NAV_BG, DEEP_RED } from "../utils/theme";
 
 /* ------------------------------------------------------------------ */
-/*  Colors: INK (white) = navbar background                           */
-/*          LIME (#ed7619) = text/accent on white                      */
+/*  Colors: INK (white) = white cheezen                                */
+/*          LIME (gehra red) = white par text/accent                   */
 /* ------------------------------------------------------------------ */
-const LIME = "#ff8a2b"; // orange (text/accent) — black par zyada saaf nazar aane ke liye thoda roshan
-const INK = "#f1f1ee"; // white (background)
+const LIME = DEEP_RED; // white cheezon par text/accent
+const INK = "#ffffff"; // white
 
 const LINKS = [
   { to: "/", label: "Home" },
@@ -99,6 +100,9 @@ function Navigation() {
   const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef(null);
 
+  // Home par upar navbar transparent hai (hero ka bg nazar aata hai), scroll par red
+  const solid = location.pathname !== "/" || scrolled;
+
   const { scrollY } = useScroll();
   useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 24));
 
@@ -161,9 +165,9 @@ function Navigation() {
       <motion.nav
         className="relative rounded-none px-4 sm:px-6 lg:px-10"
         style={{
-          background: "#360863",
+          background: solid ? NAV_BG : "transparent",
           color: "#fff",
-          borderBottom: "1px solid rgba(255,138,43,.45)",
+          borderBottom: "1px solid rgba(255,255,255,.22)",
           boxShadow: scrolled ? "0 14px 30px -12px rgba(16,20,10,.45)" : "none",
         }}
       >
@@ -203,7 +207,7 @@ function Navigation() {
                 onClick={() => setMenuOpen((v) => !v)}
                 aria-expanded={menuOpen}
                 className="group flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-bold"
-                style={{ background: "rgba(255,138,43,0.16)" }}
+                style={{ background: "rgba(255,255,255,0.14)" }}
               >
                 <RollText>{user ? user.name.split(" ")[0] : "Options"}</RollText>
                 <ChevronDown
@@ -219,7 +223,7 @@ function Navigation() {
                     exit={{ opacity: 0, y: -8, scale: 0.96 }}
                     transition={{ duration: 0.18 }}
                     className="absolute right-0 top-[calc(100%+12px)] w-60 origin-top-right rounded-2xl p-2 shadow-2xl"
-                    style={{ background: INK, color: LIME, border: "1px solid rgba(255,138,43,.4)" }}
+                    style={{ background: INK, color: LIME, border: "1px solid rgba(0,0,0,.08)" }}
                   >
                     {menuItems.map((item) => {
                       const Icon = item.icon;
@@ -228,7 +232,7 @@ function Navigation() {
                           key={item.label}
                           to={item.to}
                           onClick={() => handleMenuItem(item)}
-                          className="group flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors hover:text-black"
+                          className="group flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors hover:text-white"
                           style={{ ["--hov"]: LIME }}
                           onMouseEnter={(e) => (e.currentTarget.style.background = LIME)}
                           onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
@@ -252,7 +256,7 @@ function Navigation() {
                 whileHover={{ scale: 1.06 }}
                 whileTap={{ scale: 0.94 }}
                 className="relative flex h-10 items-center gap-2 rounded-full pl-3.5 pr-4 text-sm font-bold"
-                style={{ background: LIME, color: INK }}
+                style={{ background: INK, color: LIME }}
               >
                 {user?.role === "admin" ? (
                   <ClipboardList className="h-[18px] w-[18px]" />
@@ -268,7 +272,7 @@ function Navigation() {
                       animate={{ scale: 1 }}
                       exit={{ scale: 0 }}
                       className="grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] font-black"
-                      style={{ background: INK, color: LIME }}
+                      style={{ background: LIME, color: INK }}
                     >
                       {cartCount}
                     </motion.span>
@@ -299,7 +303,7 @@ function Navigation() {
             exit={{ clipPath: "circle(0% at 90% 4%)" }}
             transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
             className="fixed inset-0 top-0 z-[-1] flex flex-col px-6 pb-8 pt-28 md:hidden"
-            style={{ background: "#360863", color: "#fff" }}
+            style={{ background: "#5c0800", color: "#fff" }}
           >
             <ul className="flex flex-1 flex-col gap-1">
               {LINKS.map((l, i) => (
@@ -331,7 +335,7 @@ function Navigation() {
                     to={item.to}
                     onClick={() => handleMenuItem(item)}
                     className="flex items-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold"
-                    style={{ background: LIME, color: INK }}
+                    style={{ background: INK, color: LIME }}
                   >
                     <Icon className="h-4 w-4" />
                     {item.label}
