@@ -10,6 +10,7 @@ import Cart from "./pages/Cart";
 import CreateProduct from "./admin/CreateProduct";
 import ProductList from "./components/HomeUi/ProductList";
 import AdminDashboard from "./admin/AdminDashboard";
+import AdminProductManagement from "./admin/AdminProductManagement";
 import MyOrders from "./admin/MyOrders";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -43,11 +44,19 @@ function AppRoutes() {
         <Route element={<AdminRouteGroup />}>
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/orders" element={<Navigate to="/admin" replace />} />
-          <Route path="/admin/products" element={<CreateProduct />} />
-          <Route path="/admin/product-list" element={<ProductList />} />
+          <Route path="/admin/products" element={<AdminProductManagement />} />
+          <Route path="/admin/products/list" element={<ProductList />} />
+          <Route path="/admin/products/create" element={<CreateProduct />} />
+          <Route
+            path="/admin/product-list"
+            element={<Navigate to="/admin/products/list" replace />}
+          />
           <Route path="/admin/coupons" element={<Coupons />} />
           <Route path="/admin/collections" element={<AdminCollections />} />
-          <Route path="/create-product" element={<CreateProduct />} />
+          <Route
+            path="/create-product"
+            element={<Navigate to="/admin/products/create" replace />}
+          />
         </Route>
         <Route
           path="/my-orders"
