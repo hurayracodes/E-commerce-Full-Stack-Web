@@ -1,6 +1,12 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
-import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "motion/react";
+import Logo from "./components/ui/Logo";
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useMotionValueEvent,
+} from "motion/react";
 import {
   ShoppingBag,
   Menu,
@@ -77,7 +83,9 @@ function Navigation() {
   // Options menu: admin ko Create Product, logged-in ko Sign out, guest ko Login/Register
   const menuItems = user
     ? [
-        ...(user.role === "admin" ? [MENU_ITEMS[0], MENU_ITEMS[1], MENU_ITEMS[2]] : []),
+        ...(user.role === "admin"
+          ? [MENU_ITEMS[0], MENU_ITEMS[1], MENU_ITEMS[2]]
+          : []),
         MENU_ITEMS[3],
         MENU_ITEMS[4],
         { label: "Sign out", to: "/", icon: LogOut, action: "logout" },
@@ -115,7 +123,8 @@ function Navigation() {
   // outside click + escape
   useEffect(() => {
     const onDown = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false);
+      if (menuRef.current && !menuRef.current.contains(e.target))
+        setMenuOpen(false);
     };
     const onKey = (e) => {
       if (e.key === "Escape") {
@@ -177,11 +186,12 @@ function Navigation() {
           className="mx-auto flex max-w-7xl items-stretch justify-between gap-4"
         >
           {/* Logo */}
-          <Link to="/" className="group flex items-center gap-2.5 self-center">
-            <span className="text-lg font-black tracking-tight" style={{ color: "#fff" }}>
-              SPELLEXP
-            </span>
-            
+          <Link
+            to="/"
+            className="flex items-center self-center"
+            aria-label="WEWAVY home"
+          >
+            <Logo className="h-5 w-auto sm:h-6" />
           </Link>
 
           {/* Desktop links */}
@@ -191,7 +201,11 @@ function Navigation() {
           >
             {LINKS.map((l) => (
               <li key={l.to}>
-                <NavLink to={l.to} end={l.to === "/"} className="block px-4 py-2 text-sm font-bold text-white">
+                <NavLink
+                  to={l.to}
+                  end={l.to === "/"}
+                  className="block px-4 py-2 text-sm font-bold text-white"
+                >
                   {l.label}
                 </NavLink>
               </li>
@@ -208,7 +222,9 @@ function Navigation() {
                 className="group flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-bold"
                 style={{ background: "rgba(255,255,255,0.14)" }}
               >
-                <RollText>{user ? user.name.split(" ")[0] : "Options"}</RollText>
+                <RollText>
+                  {user ? user.name.split(" ")[0] : "Options"}
+                </RollText>
                 <ChevronDown
                   className={`h-4 w-4 transition-transform ${menuOpen ? "rotate-180" : ""}`}
                 />
@@ -222,7 +238,11 @@ function Navigation() {
                     exit={{ opacity: 0, y: -8, scale: 0.96 }}
                     transition={{ duration: 0.18 }}
                     className="absolute right-0 top-[calc(100%+12px)] w-60 origin-top-right rounded-2xl p-2 shadow-2xl"
-                    style={{ background: INK, color: LIME, border: "1px solid rgba(0,0,0,.08)" }}
+                    style={{
+                      background: INK,
+                      color: LIME,
+                      border: "1px solid rgba(0,0,0,.08)",
+                    }}
                   >
                     {menuItems.map((item) => {
                       const Icon = item.icon;
@@ -233,8 +253,12 @@ function Navigation() {
                           onClick={() => handleMenuItem(item)}
                           className="group flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors hover:text-white"
                           style={{ ["--hov"]: LIME }}
-                          onMouseEnter={(e) => (e.currentTarget.style.background = LIME)}
-                          onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+                          onMouseEnter={(e) =>
+                            (e.currentTarget.style.background = LIME)
+                          }
+                          onMouseLeave={(e) =>
+                            (e.currentTarget.style.background = "transparent")
+                          }
                         >
                           <span className="flex items-center gap-2.5">
                             <Icon className="h-4 w-4" />
@@ -250,7 +274,10 @@ function Navigation() {
             </div>
 
             {/* Admins go directly to every customer's orders; shoppers keep their cart. */}
-            <Link to={user?.role === "admin" ? "/admin/orders" : "/cart"} aria-label={user?.role === "admin" ? "Orders" : "Cart"}>
+            <Link
+              to={user?.role === "admin" ? "/admin/orders" : "/cart"}
+              aria-label={user?.role === "admin" ? "Orders" : "Cart"}
+            >
               <motion.span
                 whileHover={{ scale: 1.06 }}
                 whileTap={{ scale: 0.94 }}
@@ -262,7 +289,9 @@ function Navigation() {
                 ) : (
                   <ShoppingBag className="h-[18px] w-[18px]" />
                 )}
-                <span className="hidden sm:inline">{user?.role === "admin" ? "Orders" : "Cart"}</span>
+                <span className="hidden sm:inline">
+                  {user?.role === "admin" ? "Orders" : "Cart"}
+                </span>
                 <AnimatePresence>
                   {user?.role !== "admin" && cartCount > 0 && (
                     <motion.span
@@ -287,7 +316,11 @@ function Navigation() {
               className="grid h-10 w-10 place-items-center rounded-l-2xl md:hidden"
               style={{ background: "rgba(237,118,25,0" }}
             >
-              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {mobileOpen ? (
+                <X className="h-5 w-5" />
+              ) : (
+                <Menu className="h-5 w-5" />
+              )}
             </button>
           </div>
         </motion.div>
