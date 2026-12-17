@@ -32,8 +32,11 @@ function Login() {
 
     try {
       setLoading(true);
-      await login(email.trim(), password);
-      navigate(from, { replace: true });
+      const loggedInUser = await login(email.trim(), password);
+      navigate(
+        loggedInUser?.role === "admin" ? "/admin" : from,
+        { replace: true },
+      );
     } catch (err) {
       setError(err.message);
     } finally {

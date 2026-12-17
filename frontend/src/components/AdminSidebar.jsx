@@ -1,11 +1,12 @@
 import { useContext } from "react";
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { motion } from "motion/react";
 import {
   Layers,
   LayoutDashboard,
   LogOut,
   Package,
+  Store,
   Ticket,
 } from "lucide-react";
 import { AuthContext } from "../context/AuthContext";
@@ -59,6 +60,16 @@ function AdminSidebar() {
           </NavLink>
         ))}
       </nav>
+
+      <Link
+        to="/"
+        title="View store"
+        aria-label="View store"
+        className="mb-2 flex h-12 items-center justify-center gap-3 rounded-xl px-3 text-sm font-semibold text-white/65 transition-colors hover:bg-white/10 hover:text-white lg:justify-start"
+      >
+        <Store className="h-5 w-5 shrink-0" />
+        <span className="hidden lg:inline">View store</span>
+      </Link>
 
       <button
         type="button"
